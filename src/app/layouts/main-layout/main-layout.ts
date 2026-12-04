@@ -12,7 +12,10 @@ import { TokenService } from '../../core/services/token.service';
       <aside class="sidebar">
         <a class="brand" routerLink="/dashboard">Eska Management</a>
         <nav aria-label="Main navigation">
-          <a routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
+          @if (canAccessDashboard()) {
+            <a routerLink="/dashboard" routerLinkActive="active-link">Dashboard</a>
+          }
+          <a routerLink="/profile" routerLinkActive="active-link">My profile</a>
           @if (canManageUsers()) {
             <a routerLink="/users" routerLinkActive="active-link">Users</a>
           }
@@ -157,6 +160,7 @@ export class MainLayout {
     return role === 'ESKA' || role === 'Admin';
   });
   readonly isEskaUser = computed(() => this.currentUser()?.role === 'ESKA');
+  readonly canAccessDashboard = computed(() => this.currentUser()?.role !== 'Normal');
 
   signOut(): void {
     this.authService.signOut();
