@@ -16,9 +16,20 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+        canActivate: [roleGuard],
+        data: { roles: ['ESKA', 'Admin'] },
         loadChildren: () =>
           import('./features/dashboard/dashboard.routes').then(
             (feature) => feature.DASHBOARD_ROUTES,
+          ),
+      },
+      {
+        path: 'profile',
+        canActivate: [roleGuard],
+        data: { roles: ['ESKA', 'Admin', 'Normal'] },
+        loadChildren: () =>
+          import('./features/profile/profile.routes').then(
+            (feature) => feature.PROFILE_ROUTES,
           ),
       },
       {
