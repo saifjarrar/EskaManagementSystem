@@ -22,11 +22,6 @@ export class TokenService {
   readonly token = this.accessToken.asReadonly();
   readonly currentUser = this.authenticatedUser.asReadonly();
 
-  setToken(token: string): void {
-    sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
-    this.accessToken.set(token);
-  }
-
   setSession(token: string, user: AuthenticatedUser): void {
     sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
     sessionStorage.setItem(AUTHENTICATED_USER_KEY, JSON.stringify(user));
