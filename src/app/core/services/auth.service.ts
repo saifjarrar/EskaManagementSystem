@@ -23,7 +23,11 @@ export class AuthService {
     return this.http.post<LoginResponse>(`${this.authUrl}/login`, request).pipe(
       tap((response) => {
         if (response.token && !response.requiresPasswordChange) {
-          this.tokenService.setToken(response.token);
+          this.tokenService.setSession(response.token, {
+            username: response.username,
+            name: response.name,
+            role: response.role,
+          });
         }
       }),
     );
