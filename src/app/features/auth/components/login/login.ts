@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -16,6 +16,7 @@ import { AuthService } from '../../../../core/services/auth.service';
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
@@ -66,6 +67,8 @@ import { AuthService } from '../../../../core/services/auth.service';
               <p class="error-message" role="alert">{{ errorMessage() }}</p>
             }
 
+            <a routerLink="/auth/forgot-password">Forgot password?</a>
+
             <button
               mat-flat-button
               color="primary"
@@ -113,6 +116,11 @@ import { AuthService } from '../../../../core/services/auth.service';
       min-height: 3rem;
     }
 
+    .login-form a {
+      justify-self: end;
+      font-size: 0.875rem;
+    }
+
     .error-message {
       margin: 0;
       color: #b3261e;
@@ -149,9 +157,9 @@ export class Login {
       .subscribe({
         next: (response) => {
           if (response.requiresPasswordChange) {
-            this.errorMessage.set(
-              'Your password has expired. Password change is required before you can continue.',
-            );
+            void this.router.navigate(['/auth/change-password'], {
+              queryParams: { email: response.username },
+            });
             return;
           }
 
