@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { TokenService } from '../../core/services/token.service';
@@ -152,15 +152,11 @@ export class MainLayout {
   private readonly router = inject(Router);
 
   readonly currentUser = this.tokenService.currentUser;
-
-  canManageUsers(): boolean {
+  readonly canManageUsers = computed(() => {
     const role = this.currentUser()?.role;
     return role === 'ESKA' || role === 'Admin';
-  }
-
-  isEskaUser(): boolean {
-    return this.currentUser()?.role === 'ESKA';
-  }
+  });
+  readonly isEskaUser = computed(() => this.currentUser()?.role === 'ESKA');
 
   signOut(): void {
     this.authService.signOut();
