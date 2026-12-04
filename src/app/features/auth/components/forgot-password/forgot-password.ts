@@ -33,7 +33,12 @@ import { AuthService } from '../../../../core/services/auth.service';
               }
             </mat-form-field>
             @if (errorMessage()) { <p class="error-message" role="alert">{{ errorMessage() }}</p> }
-            @if (successMessage()) { <p role="status">{{ successMessage() }}</p> }
+            @if (successMessage()) {
+              <p role="status">{{ successMessage() }}</p>
+              <a [routerLink]="['/auth/reset-password']" [queryParams]="{ email: requestForm.controls.email.value }">
+                Continue to password reset
+              </a>
+            }
             <button mat-flat-button color="primary" type="submit" [disabled]="requestForm.invalid || isSubmitting()">
               @if (isSubmitting()) { <mat-spinner diameter="20" /> } @else { Send verification code }
             </button>
