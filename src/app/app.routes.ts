@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
 import { MainLayout } from './layouts/main-layout/main-layout';
 
 export const routes: Routes = [
@@ -22,16 +23,22 @@ export const routes: Routes = [
       },
       {
         path: 'users',
+        canActivate: [roleGuard],
+        data: { roles: ['ESKA', 'Admin'] },
         loadChildren: () =>
           import('./features/users/users.routes').then((feature) => feature.USERS_ROUTES),
       },
       {
         path: 'groups',
+        canActivate: [roleGuard],
+        data: { roles: ['ESKA'] },
         loadChildren: () =>
           import('./features/groups/groups.routes').then((feature) => feature.GROUPS_ROUTES),
       },
       {
         path: 'companies',
+        canActivate: [roleGuard],
+        data: { roles: ['ESKA'] },
         loadChildren: () =>
           import('./features/companies/companies.routes').then(
             (feature) => feature.COMPANIES_ROUTES,
@@ -39,6 +46,8 @@ export const routes: Routes = [
       },
       {
         path: 'reports',
+        canActivate: [roleGuard],
+        data: { roles: ['ESKA'] },
         loadChildren: () =>
           import('./features/reports/reports.routes').then((feature) => feature.REPORTS_ROUTES),
       },
