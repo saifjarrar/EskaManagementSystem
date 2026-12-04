@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -91,7 +91,6 @@ export class ChangePassword {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
 
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal('');
@@ -124,7 +123,6 @@ export class ChangePassword {
           this.successMessage.set(response.message);
           this.passwordForm.controls.currentPassword.reset();
           this.passwordForm.controls.newPassword.reset();
-          setTimeout(() => void this.router.navigate(['/auth/login']), 1200);
         },
         error: (error: HttpErrorResponse) => {
           this.errorMessage.set(
