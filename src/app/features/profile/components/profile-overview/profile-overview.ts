@@ -34,7 +34,7 @@ export class ProfileOverview implements OnInit {
 
   private loadProfile(): void {
     this.profileService
-      .getMyProfile()
+      .getCurrentUserProfile()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
         next: (profile) => this.profile.set(profile),
