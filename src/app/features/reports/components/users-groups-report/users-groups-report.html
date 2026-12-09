@@ -1,3 +1,99 @@
-<main class="page">
-  <h1>Users vs Groups Report</h1>
+<main class="report-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">SYSTEM ANALYTICS</p>
+      <h1>Users vs Groups Report</h1>
+      <p class="page-description">Review users, their companies, and assigned groups.</p>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="Report summary">
+    <article class="summary-card">
+      <span>Total users</span>
+      <strong>{{ totalUsers() }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Users assigned to groups</span>
+      <strong>{{ usersWithGroups() }}</strong>
+    </article>
+    <article class="summary-card">
+      <span>Total group assignments</span>
+      <strong>{{ totalAssignments() }}</strong>
+    </article>
+  </section>
+
+  <section class="report-panel" aria-label="Users and groups report">
+    <div class="toolbar">
+      <label class="search-field">
+        <span>Search report</span>
+        <input
+          type="search"
+          placeholder="Name, email, company or group"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="onSearchChange($event)"
+        />
+      </label>
+
+      <label class="company-filter">
+        <span>Company</span>
+        <select
+          [ngModel]="selectedCompanyId() ?? ''"
+          (ngModelChange)="onCompanyChange($event)"
+        >
+          <option value="">All companies</option>
+          @for (company of companies(); track company.id) {
+            <option [value]="company.id">{{ company.name }}</option>
+          }
+        </select>
+      </label>
+
+      <button class="secondary-button" type="button" (click)="clearFilters()">
+        Clear filters
+      </button>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+    }
+
+    @if (isLoading()) {
+      <p class="empty-state" role="status">Loading report...</p>
+    } @else if (reportItems().length === 0 && !errorMessage()) {
+      <p class="empty-state">No report data matches your filters.</p>
+    } @else if (reportItems().length > 0) {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>User</th>
+              <th>Email</th>
+              <th>Company</th>
+              <th>Groups</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of reportItems(); track item.userId) {
+              <tr>
+                <td class="user-name">{{ item.userName }}</td>
+                <td>{{ item.email }}</td>
+                <td>{{ item.companyName || '—' }}</td>
+                <td>
+                  @if (item.groupNames.length > 0) {
+                    <div class="group-list">
+                      @for (groupName of item.groupNames; track groupName) {
+                        <span class="group-chip">{{ groupName }}</span>
+                      }
+                    </div>
+                  } @else {
+                    <span class="muted">No groups assigned</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="results-count">Showing {{ reportItems().length }} users</p>
+    }
+  </section>
 </main>
