@@ -1,6 +1,51 @@
 <main class="dashboard">
- <section class="welcome-panel"><div><p class="eyebrow">ESKA MANAGEMENT SYSTEM</p><h1>Welcome back, {{ displayName() }}</h1><p class="welcome-copy">Manage your workspace, keep information organized, and access the tools available to your account.</p></div><div class="role-chip"><span class="role-dot"></span>{{ roleLabel() }}</div></section>
- <section class="section-heading"><div><h2>Your workspace</h2><p>Choose an area to get started.</p></div></section>
- <section class="workspace-grid" aria-label="Workspace shortcuts">@for(item of workspaceItems();track item.route){<a class="workspace-card" [routerLink]="item.route"><span class="card-icon" aria-hidden="true">{{item.icon}}</span><span class="card-content"><strong>{{item.title}}</strong><span>{{item.description}}</span></span><span class="card-arrow" aria-hidden="true">↗</span></a>}</section>
- <section class="help-panel"><div class="help-mark" aria-hidden="true">i</div><div><h2>Need to update your account?</h2><p>You can review your personal details and change your password from your profile.</p></div><a routerLink="/profile">View profile <span aria-hidden="true">→</span></a></section>
+  <section class="welcome-panel">
+    <div>
+      <p class="eyebrow">ESKA MANAGEMENT SYSTEM</p>
+      <h1>Welcome back, {{ displayName() }}</h1>
+      <p class="welcome-copy">
+        Manage your workspace, keep information organized, and access the tools
+        available to your account.
+      </p>
+    </div>
+
+    <div class="role-chip">
+      <span class="role-dot" aria-hidden="true"></span>
+      {{ roleLabel() }}
+    </div>
+  </section>
+
+  <section class="section-heading">
+    <div>
+      <h2>Your workspace</h2>
+      <p>Choose an area to get started.</p>
+    </div>
+  </section>
+
+  <section class="workspace-grid" aria-label="Workspace shortcuts">
+    @for (item of workspaceItems(); track item.route) {
+      <a class="workspace-card" [routerLink]="item.route">
+        <span class="card-icon" aria-hidden="true">{{ item.icon }}</span>
+        <span class="card-content">
+          <strong>{{ item.title }}</strong>
+          <span>{{ item.description }}</span>
+        </span>
+        <span class="card-arrow" aria-hidden="true">↗</span>
+      </a>
+    }
+  </section>
+
+  <section class="help-panel">
+    <div class="help-mark" aria-hidden="true">i</div>
+    <div>
+      <h2>Need to update your account?</h2>
+      <p>
+        You can review your personal details and change your password from your
+        profile.
+      </p>
+    </div>
+    <a routerLink="/profile">
+      View profile <span aria-hidden="true">→</span>
+    </a>
+  </section>
 </main>
