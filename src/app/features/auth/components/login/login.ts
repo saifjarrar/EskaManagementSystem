@@ -11,7 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AuthService } from '../../../../core/services/auth.service';
-import { LoginResponse } from '../../models/login-response.model';
+import type { LoginResponse } from '../../models/login-response.model';
 
 @Component({
   selector: 'app-login',
