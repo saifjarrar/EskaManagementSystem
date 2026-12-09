@@ -23,10 +23,12 @@
           <span class="nav-icon" aria-hidden="true">♙</span><span>Users</span>
         </a>
       }
-      @if (isEskaUser()) {
+      @if (canManageGroups()) {
         <a class="nav-link" routerLink="/groups" routerLinkActive="active-link">
           <span class="nav-icon" aria-hidden="true">▦</span><span>Groups</span>
         </a>
+      }
+      @if (isEskaUser()) {
         <a class="nav-link" routerLink="/companies" routerLinkActive="active-link">
           <span class="nav-icon" aria-hidden="true">▤</span><span>Companies</span>
         </a>
