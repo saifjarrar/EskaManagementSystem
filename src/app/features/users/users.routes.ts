@@ -4,6 +4,6 @@ export const USERS_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./components/users-list/users-list').then((component) => component.UsersList),
+      import('./components/users-list/users-list').then((component) => component.UsersListComponent),
   },
 ];
