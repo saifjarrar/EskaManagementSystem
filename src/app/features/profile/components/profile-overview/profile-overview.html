@@ -1,39 +1,94 @@
 <section class="profile-page">
   <header class="page-heading">
-    <h1>My profile</h1>
-    <p>View your account information.</p>
+    <div>
+      <p class="eyebrow">Account</p>
+      <h1>My profile</h1>
+      <p class="page-description">
+        View your personal information and account details.
+      </p>
+    </div>
+
+    <button
+      class="refresh-button"
+      type="button"
+      [disabled]="isLoading()"
+      (click)="loadProfile()"
+    >
+      {{ isLoading() ? 'Refreshing...' : 'Refresh profile' }}
+    </button>
   </header>
 
-  @if (isLoading()) {
-    <p role="status">Loading profile...</p>
-  } @else if (errorMessage()) {
-    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+  @if (isLoading() && !profile()) {
+    <div class="state-panel" role="status">
+      <span class="loading-indicator" aria-hidden="true"></span>
+      <p>Loading your profile...</p>
+    </div>
+  } @else if (errorMessage() && !profile()) {
+    <div class="state-panel error-panel" role="alert">
+      <h2>Unable to load profile</h2>
+      <p>{{ errorMessage() }}</p>
+      <button class="primary-button" type="button" (click)="loadProfile()">
+        Try again
+      </button>
+    </div>
   } @else if (profile(); as userProfile) {
-    <mat-card class="profile-card">
-      <mat-card-content>
-        <dl class="profile-details">
+    @if (errorMessage()) {
+      <p class="inline-error" role="alert">{{ errorMessage() }}</p>
+    }
+
+    <div class="profile-layout">
+      <section class="profile-card" aria-labelledby="personal-info-title">
+        <div class="card-heading">
+          <div class="avatar" aria-hidden="true">
+            {{ userProfile.name.charAt(0).toUpperCase() }}
+          </div>
           <div>
-            <dt>Name</dt>
+            <h2>{{ userProfile.name }}</h2>
+            <p>{{ userProfile.email }}</p>
+          </div>
+        </div>
+
+        <div class="card-divider"></div>
+
+        <h3 id="personal-info-title">Personal information</h3>
+        <dl class="profile-details">
+          <div class="detail-item">
+            <dt>Full name</dt>
             <dd>{{ userProfile.name }}</dd>
           </div>
-          <div>
-            <dt>Email</dt>
+          <div class="detail-item">
+            <dt>Email address</dt>
             <dd>{{ userProfile.email }}</dd>
           </div>
-          <div>
+          <div class="detail-item">
             <dt>Phone number</dt>
             <dd>{{ userProfile.phoneNumber || 'Not provided' }}</dd>
           </div>
-          <div>
+          <div class="detail-item">
             <dt>Company</dt>
             <dd>{{ userProfile.companyName || 'Not assigned' }}</dd>
           </div>
-          <div>
-            <dt>Account status</dt>
-            <dd>{{ userProfile.isActive ? 'Active' : 'Inactive' }}</dd>
-          </div>
         </dl>
-      </mat-card-content>
-    </mat-card>
+      </section>
+
+      <aside class="account-card" aria-labelledby="account-info-title">
+        <h2 id="account-info-title">Account information</h2>
+
+        <div class="account-row">
+          <span>Account type</span>
+          <strong>{{ roleLabel() }}</strong>
+        </div>
+
+        <div class="account-row">
+          <span>Status</span>
+          <span
+            class="status-badge"
+            [class.status-inactive]="!userProfile.isActive"
+          >
+            {{ userProfile.isActive ? 'Active' : 'Inactive' }}
+          </span>
+        </div>
+      </aside>
+    </div>
   }
 </section>
