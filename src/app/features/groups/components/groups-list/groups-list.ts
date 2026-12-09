@@ -102,7 +102,7 @@ export class GroupsListComponent implements OnInit {
     const fields = {
       name: this.form.name.trim(),
       description: this.form.description.trim(),
-      companyId: this.isEskaUser ? this.form.companyId : 0,
+      companyId: this.isEskaUser ? (this.form.companyId ?? 0) : 0,
     };
     const operation = this.editingGroup
       ? this.groupsService.updateGroup(this.editingGroup.id, {
