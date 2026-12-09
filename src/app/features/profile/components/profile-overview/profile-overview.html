@@ -90,5 +90,77 @@
         </div>
       </aside>
     </div>
+
+    <section class="password-card" aria-labelledby="password-title">
+      <div class="password-heading">
+        <h2 id="password-title">Change password</h2>
+        <p>Choose a strong password you do not use elsewhere.</p>
+      </div>
+
+      @if (passwordSuccess()) {
+        <p class="success-message" role="status">{{ passwordSuccess() }}</p>
+      }
+      @if (passwordError()) {
+        <p class="inline-error" role="alert">{{ passwordError() }}</p>
+      }
+
+      <form class="password-form" (ngSubmit)="submitPasswordChange()">
+        <label class="form-field">
+          <span>Current password</span>
+          <input
+            type="password"
+            name="currentPassword"
+            autocomplete="current-password"
+            required
+            [ngModel]="currentPassword()"
+            (ngModelChange)="currentPassword.set($event)"
+          />
+        </label>
+
+        <label class="form-field">
+          <span>New password</span>
+          <input
+            type="password"
+            name="newPassword"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="20"
+            required
+            [ngModel]="newPassword()"
+            (ngModelChange)="newPassword.set($event)"
+          />
+          <small>Use 8 to 20 characters.</small>
+        </label>
+
+        <label class="form-field">
+          <span>Confirm new password</span>
+          <input
+            type="password"
+            name="confirmPassword"
+            autocomplete="new-password"
+            minlength="8"
+            maxlength="20"
+            required
+            [ngModel]="confirmPassword()"
+            (ngModelChange)="confirmPassword.set($event)"
+          />
+        </label>
+
+        <div class="form-actions">
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="
+              isChangingPassword() ||
+              !currentPassword() ||
+              !newPassword() ||
+              !confirmPassword()
+            "
+          >
+            {{ isChangingPassword() ? 'Updating...' : 'Update password' }}
+          </button>
+        </div>
+      </form>
+    </section>
   }
 </section>
