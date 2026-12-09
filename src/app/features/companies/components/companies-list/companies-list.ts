@@ -7,4 +7,4 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
  styleUrl:'./companies-list.css',
  changeDetection:ChangeDetectionStrategy.OnPush,
 })
-export class CompaniesList {}
+export class CompaniesListComponent {}
