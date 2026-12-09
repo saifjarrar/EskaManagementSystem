@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
 
-import { UserRole } from './features/auth/models/login-response.model';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
-component: MainLayout,
+import { UserRole } from './features/auth/models/login-response.model';
+import { MainLayoutComponent } from './layouts/main-layout/main-layout';
 
 const DASHBOARD_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
 const PROFILE_ROLES: readonly UserRole[] = ['ESKA', 'Admin', 'Normal'];
@@ -18,7 +18,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    component: MainLayout,
+    component: MainLayoutComponent,
     canActivate: [authGuard],
     children: [
       {
