@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { UserRole } from './features/auth/models/login-response.model';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
-import { MainLayout } from './layouts/main-layout/main-layout';
+component: MainLayout,
 
 const DASHBOARD_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
 const PROFILE_ROLES: readonly UserRole[] = ['ESKA', 'Admin', 'Normal'];
