@@ -4,7 +4,7 @@ export const AUTH_ROUTES: Routes = [
   {
     path: 'login',
     loadComponent: () =>
-      import('./components/login/login').then((component) => component.Login),
+      import('./components/login/login').then((component) => component.LoginComponent),
   },
   {
     path: 'change-password',
