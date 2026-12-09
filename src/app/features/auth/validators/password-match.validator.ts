@@ -1,4 +1,8 @@
-import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import {
+  AbstractControl,
+  ValidationErrors,
+  ValidatorFn,
+} from '@angular/forms';
 
 export const passwordMatchValidator: ValidatorFn = (
   control: AbstractControl,
@@ -10,5 +14,7 @@ export const passwordMatchValidator: ValidatorFn = (
     return null;
   }
 
-  return newPassword === confirmPassword ? null : { passwordMismatch: true };
+  return newPassword === confirmPassword
+    ? null
+    : { passwordMismatch: true };
 };
