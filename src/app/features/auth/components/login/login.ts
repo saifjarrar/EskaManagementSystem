@@ -11,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AuthService } from '../../../../core/services/auth.service';
+import { LoginResponse } from '../../models/login-response.model';
 
 @Component({
   selector: 'app-login',
@@ -61,10 +62,7 @@ export class Login {
       });
   }
 
-  private handleSuccessfulLogin(response: {
-    requiresPasswordChange: boolean;
-    username: string;
-  }): void {
+  private handleSuccessfulLogin(response: LoginResponse): void {
     if (response.requiresPasswordChange) {
       void this.router.navigate(['/auth/change-password'], {
         queryParams: { email: response.username },
