@@ -2,13 +2,8 @@ import { Routes } from '@angular/router';
 
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
-import { UserRole } from './features/auth/models/login-response.model';
+import { ROLE_PERMISSIONS } from './features/auth/models/role-permissions.model';
 import { MainLayoutComponent } from './layouts/main-layout/main-layout';
-
-const DASHBOARD_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
-const PROFILE_ROLES: readonly UserRole[] = ['ESKA', 'Admin', 'Normal'];
-const USER_MANAGEMENT_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
-const ESKA_ONLY_ROLES: readonly UserRole[] = ['ESKA'];
 
 export const routes: Routes = [
   {
@@ -24,7 +19,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         canActivate: [roleGuard],
-        data: { roles: DASHBOARD_ROLES },
+        data: { roles: ROLE_PERMISSIONS.dashboard },
         loadChildren: () =>
           import('./features/dashboard/dashboard.routes').then(
             (feature) => feature.DASHBOARD_ROUTES,
@@ -33,7 +28,7 @@ export const routes: Routes = [
       {
         path: 'profile',
         canActivate: [roleGuard],
-        data: { roles: PROFILE_ROLES },
+        data: { roles: ROLE_PERMISSIONS.profile },
         loadChildren: () =>
           import('./features/profile/profile.routes').then(
             (feature) => feature.PROFILE_ROUTES,
@@ -42,21 +37,21 @@ export const routes: Routes = [
       {
         path: 'users',
         canActivate: [roleGuard],
-        data: { roles: USER_MANAGEMENT_ROLES },
+        data: { roles: ROLE_PERMISSIONS.users },
         loadChildren: () =>
           import('./features/users/users.routes').then((feature) => feature.USERS_ROUTES),
       },
       {
         path: 'groups',
         canActivate: [roleGuard],
-        data: { roles: ESKA_ONLY_ROLES },
+        data: { roles: ROLE_PERMISSIONS.groups },
         loadChildren: () =>
           import('./features/groups/groups.routes').then((feature) => feature.GROUPS_ROUTES),
       },
       {
         path: 'companies',
         canActivate: [roleGuard],
-        data: { roles: ESKA_ONLY_ROLES },
+        data: { roles: ROLE_PERMISSIONS.companies },
         loadChildren: () =>
           import('./features/companies/companies.routes').then(
             (feature) => feature.COMPANIES_ROUTES,
@@ -65,7 +60,7 @@ export const routes: Routes = [
       {
         path: 'reports',
         canActivate: [roleGuard],
-        data: { roles: ESKA_ONLY_ROLES },
+        data: { roles: ROLE_PERMISSIONS.reports },
         loadChildren: () =>
           import('./features/reports/reports.routes').then((feature) => feature.REPORTS_ROUTES),
       },
