@@ -1,13 +1,36 @@
-:host {
-  display: block;
+@import '../../companies/components/management-page.css';
+
+.filter-field {
+  width: min(100%, 18rem);
 }
 
-.page {
-  padding: 1rem 0;
+.filter-field select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #0f172a;
+  font: inherit;
 }
 
-.page h1 {
+.description-cell {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.company-hint {
+  align-self: center;
   margin: 0;
-  color: #172554;
-  font-size: 1.5rem;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 640px) {
+  .filter-field {
+    width: 100%;
+  }
 }
