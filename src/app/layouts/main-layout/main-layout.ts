@@ -15,7 +15,7 @@ const USER_MANAGEMENT_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
   styleUrl: './main-layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class MainLayout {
+export class MainLayoutComponent {}
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly tokenService = inject(TokenService);
