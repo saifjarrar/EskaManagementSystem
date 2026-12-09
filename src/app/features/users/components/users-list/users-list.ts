@@ -4,25 +4,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
-  ViewChild,
   inject,
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatSort, MatSortModule } from '@angular/material/sort';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { finalize } from 'rxjs';
 
 import { TokenService } from '../../../../core/services/token.service';
@@ -58,24 +43,7 @@ const EMPTY_FORM: UserFormModel = {
 @Component({
   selector: 'app-users-list',
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatButtonModule,
-    MatCardModule,
-    MatCheckboxModule,
-    MatChipsModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatPaginatorModule,
-    MatProgressSpinnerModule,
-    MatSelectModule,
-    MatSnackBarModule,
-    MatSortModule,
-    MatTableModule,
-    MatTooltipModule,
-  ],
+  imports: [CommonModule, FormsModule],
   templateUrl: './users-list.html',
   styleUrl: './users-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -83,36 +51,13 @@ const EMPTY_FORM: UserFormModel = {
 export class UsersListComponent implements OnInit {
   private readonly usersService = inject(UsersService);
   private readonly tokenService = inject(TokenService);
-  private readonly snackBar = inject(MatSnackBar);
 
-  @ViewChild(MatPaginator)
-  set paginator(paginator: MatPaginator | undefined) {
-    if (paginator) this.dataSource.paginator = paginator;
-  }
-
-  @ViewChild(MatSort)
-  set sort(sort: MatSort | undefined) {
-    if (!sort) return;
-
-    this.dataSource.sort = sort;
-    this.dataSource.sortingDataAccessor = (user, property) => {
-      switch (property) {
-        case 'user': return user.name.toLowerCase();
-        case 'company': return user.companyName ?? '';
-        case 'role': return this.getUserRole(user);
-        case 'status': return user.isActive ? 1 : 0;
-        default: return String(user[property as keyof User] ?? '');
-      }
-    };
-  }
-
-  readonly dataSource = new MatTableDataSource<User>([]);
-  readonly displayedColumns = ['user', 'phone', 'company', 'role', 'status', 'actions'];
   readonly users = signal<User[]>([]);
   readonly companies = signal<CompanyOption[]>([]);
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
   readonly errorMessage = signal('');
+  readonly successMessage = signal('');
 
   readonly isEskaUser = this.tokenService.currentUser()?.role === 'ESKA';
 
@@ -123,6 +68,7 @@ export class UsersListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadUsers();
+
     if (this.isEskaUser) {
       this.loadCompanies();
     }
@@ -136,10 +82,7 @@ export class UsersListComponent implements OnInit {
       .getUsers(this.searchTerm)
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: (users) => {
-          this.users.set(users);
-          this.dataSource.data = users;
-        },
+        next: (users) => this.users.set(users),
         error: (error: HttpErrorResponse) => {
           this.errorMessage.set(this.getErrorMessage(error, 'Unable to load users.'));
         },
@@ -150,7 +93,7 @@ export class UsersListComponent implements OnInit {
     this.editingUser = null;
     this.form = { ...EMPTY_FORM };
     this.showForm = true;
-    this.errorMessage.set('');
+    this.clearMessages();
   }
 
   openEditForm(user: User): void {
@@ -165,7 +108,7 @@ export class UsersListComponent implements OnInit {
       isActive: user.isActive,
     };
     this.showForm = true;
-    this.errorMessage.set('');
+    this.clearMessages();
   }
 
   closeForm(): void {
@@ -175,35 +118,48 @@ export class UsersListComponent implements OnInit {
   }
 
   saveUser(): void {
-    if (this.isSaving()) return;
+    if (this.isSaving()) {
+      return;
+    }
 
     this.isSaving.set(true);
+    this.clearMessages();
+
     const request = this.buildUserRequest();
+
     const operation = this.editingUser
-      ? this.usersService.updateUser(this.editingUser.id, request as UpdateUserRequest)
+      ? this.usersService.updateUser(
+          this.editingUser.id,
+          request as UpdateUserRequest,
+        )
       : this.usersService.createUser(request as CreateUserRequest);
 
-    operation.pipe(finalize(() => this.isSaving.set(false))).subscribe({
-      next: () => {
-        const message = this.editingUser
-          ? 'User updated successfully.'
-          : 'User created successfully.';
-        this.closeForm();
-        this.showMessage(message);
-        this.loadUsers();
-      },
-      error: (error: HttpErrorResponse) => {
-        this.errorMessage.set(this.getErrorMessage(error, 'Unable to save user.'));
-      },
-    });
+    operation
+      .pipe(finalize(() => this.isSaving.set(false)))
+      .subscribe({
+        next: () => {
+          this.successMessage.set(
+            this.editingUser ? 'User updated successfully.' : 'User created successfully.',
+          );
+          this.closeForm();
+          this.loadUsers();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage.set(this.getErrorMessage(error, 'Unable to save user.'));
+        },
+      });
   }
 
   deleteUser(user: User): void {
-    if (!window.confirm(`Are you sure you want to delete ${user.name}?`)) return;
+    if (!window.confirm(`Are you sure you want to delete ${user.name}?`)) {
+      return;
+    }
+
+    this.clearMessages();
 
     this.usersService.deleteUser(user.id).subscribe({
       next: () => {
-        this.showMessage('User deleted successfully.');
+        this.successMessage.set('User deleted successfully.');
         this.loadUsers();
       },
       error: (error: HttpErrorResponse) => {
@@ -213,8 +169,15 @@ export class UsersListComponent implements OnInit {
   }
 
   getUserRole(user: User): ManagedUserRole {
-    if (user.isAdmin && !user.systemUser) return 'ESKA';
+    if (user.isAdmin && !user.systemUser) {
+      return 'ESKA';
+    }
+
     return user.isAdmin ? 'Admin' : 'Normal';
+  }
+
+  trackByUserId(_index: number, user: User): number {
+    return user.id;
   }
 
   private loadCompanies(): void {
@@ -228,26 +191,40 @@ export class UsersListComponent implements OnInit {
 
   private buildUserRequest(): CreateUserRequest | UpdateUserRequest {
     const isEskaRole = this.form.role === 'ESKA';
+    const isAdminRole = this.form.role === 'Admin';
+
     const commonFields = {
       name: this.form.name.trim(),
       email: this.form.email.trim(),
       phoneNumber: this.form.phoneNumber.trim() || null,
-      isAdmin: this.form.role !== 'Normal',
+      isAdmin: isEskaRole || isAdminRole,
       systemUser: !isEskaRole,
       companyId: isEskaRole ? null : this.isEskaUser ? this.form.companyId : null,
     };
 
-    return this.editingUser
-      ? { ...commonFields, isActive: this.form.isActive }
-      : { ...commonFields, password: this.form.password };
+    if (this.editingUser) {
+      return {
+        ...commonFields,
+        isActive: this.form.isActive,
+      };
+    }
+
+    return {
+      ...commonFields,
+      password: this.form.password,
+    };
   }
 
   private getErrorMessage(error: HttpErrorResponse, fallback: string): string {
     const apiMessage = error.error?.message;
-    return typeof apiMessage === 'string' && apiMessage.trim() ? apiMessage : fallback;
+
+    return typeof apiMessage === 'string' && apiMessage.trim()
+      ? apiMessage
+      : fallback;
   }
 
-  private showMessage(message: string): void {
-    this.snackBar.open(message, 'Close', { duration: 3000 });
+  private clearMessages(): void {
+    this.errorMessage.set('');
+    this.successMessage.set('');
   }
 }
