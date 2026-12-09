@@ -1,0 +1,72 @@
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Application sidebar">
+    <a class="brand" routerLink="/dashboard" aria-label="Eska home">
+      <span class="brand-mark">E</span>
+      <span class="brand-copy">
+        <strong>ESKA</strong>
+        <small>Management System</small>
+      </span>
+    </a>
+
+    <div class="nav-caption">WORKSPACE</div>
+    <nav class="navigation" aria-label="Main navigation">
+      @if (canAccessDashboard()) {
+        <a class="nav-link" routerLink="/dashboard" routerLinkActive="active-link">
+          <span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+        </a>
+      }
+      <a class="nav-link" routerLink="/profile" routerLinkActive="active-link">
+        <span class="nav-icon" aria-hidden="true">◎</span><span>My profile</span>
+      </a>
+      @if (canManageUsers()) {
+        <a class="nav-link" routerLink="/users" routerLinkActive="active-link">
+          <span class="nav-icon" aria-hidden="true">♙</span><span>Users</span>
+        </a>
+      }
+      @if (isEskaUser()) {
+        <a class="nav-link" routerLink="/groups" routerLinkActive="active-link">
+          <span class="nav-icon" aria-hidden="true">▦</span><span>Groups</span>
+        </a>
+        <a class="nav-link" routerLink="/companies" routerLinkActive="active-link">
+          <span class="nav-icon" aria-hidden="true">▤</span><span>Companies</span>
+        </a>
+        <a class="nav-link" routerLink="/reports" routerLinkActive="active-link">
+          <span class="nav-icon" aria-hidden="true">▥</span><span>Reports</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="footer-status"></span>
+      <span>System workspace</span>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div class="topbar-heading">
+        <span class="topbar-kicker">ESKA MANAGEMENT</span>
+        <strong>Workspace</strong>
+      </div>
+      <div class="account-area">
+        <div class="avatar" aria-hidden="true">{{ userInitial() }}</div>
+        <div class="account-details">
+          <strong>{{ currentUser()?.name || 'User' }}</strong>
+          <span>{{ currentUser()?.role }}</span>
+        </div>
+        <button class="sign-out-button" type="button" (click)="signOut()">
+          <span aria-hidden="true">↪</span><span>Sign out</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet />
+    </main>
+
+    <footer class="page-footer">
+      <span>© {{ currentYear }} ESKA Management System</span>
+      <span>Secure workspace</span>
+    </footer>
+  </div>
+</div>
