@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { UserRole } from '../../../auth/models/login-response.model';
 import { ROLE_PERMISSIONS } from '../../../auth/models/role-permissions.model';
 import { TokenService } from '../../../../core/services/token.service';
 
@@ -9,7 +10,7 @@ interface WorkspaceShortcut {
   description: string;
   icon: string;
   route: string;
-  allowedRoles: readonly string[];
+  allowedRoles: readonly UserRole[];
 }
 
 const WORKSPACE_SHORTCUTS: readonly WorkspaceShortcut[] = [
