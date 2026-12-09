@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { UserRole } from '../../../auth/models/login-response.model';
+import { ROLE_PERMISSIONS } from '../../../auth/models/role-permissions.model';
 import { TokenService } from '../../../../core/services/token.service';
 
 interface WorkspaceShortcut {
@@ -9,7 +9,7 @@ interface WorkspaceShortcut {
   description: string;
   icon: string;
   route: string;
-  allowedRoles: readonly UserRole[];
+  allowedRoles: readonly string[];
 }
 
 const WORKSPACE_SHORTCUTS: readonly WorkspaceShortcut[] = [
@@ -18,28 +18,28 @@ const WORKSPACE_SHORTCUTS: readonly WorkspaceShortcut[] = [
     description: 'View and manage the people in your organization.',
     icon: '👥',
     route: '/users',
-    allowedRoles: ['ESKA', 'Admin'],
+    allowedRoles: ROLE_PERMISSIONS.users,
   },
   {
     title: 'Groups',
     description: 'Organize users into groups and manage memberships.',
     icon: '◫',
     route: '/groups',
-    allowedRoles: ['ESKA'],
+    allowedRoles: ROLE_PERMISSIONS.groups,
   },
   {
     title: 'Companies',
     description: 'Manage the companies registered in the system.',
     icon: '▦',
     route: '/companies',
-    allowedRoles: ['ESKA'],
+    allowedRoles: ROLE_PERMISSIONS.companies,
   },
   {
     title: 'Reports',
     description: 'Review system reports and management information.',
     icon: '▤',
     route: '/reports',
-    allowedRoles: ['ESKA'],
+    allowedRoles: ROLE_PERMISSIONS.reports,
   },
 ];
 
