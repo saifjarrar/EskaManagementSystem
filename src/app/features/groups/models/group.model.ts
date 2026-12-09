@@ -10,7 +10,7 @@ export interface Group {
 export interface CreateGroupRequest {
   name: string;
   description: string;
-  companyId: number | null;
+  companyId: number;
 }
 
 export interface UpdateGroupRequest extends CreateGroupRequest {
