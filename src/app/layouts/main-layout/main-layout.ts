@@ -1,7 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+import { UserRole } from '../../features/auth/models/login-response.model';
 import { AuthService } from '../../core/services/auth.service';
 import { TokenService } from '../../core/services/token.service';
+
+const USER_MANAGEMENT_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
 
 @Component({
   selector: 'app-main-layout',
@@ -13,19 +17,22 @@ import { TokenService } from '../../core/services/token.service';
 })
 export class MainLayout {
   private readonly authService = inject(AuthService);
-  private readonly tokenService = inject(TokenService);
   private readonly router = inject(Router);
+  private readonly tokenService = inject(TokenService);
 
   readonly currentUser = this.tokenService.currentUser;
   readonly currentYear = new Date().getFullYear();
+
   readonly userInitial = computed(() => {
-    const name = this.currentUser()?.name?.trim();
-    return name ? name.charAt(0).toUpperCase() : 'U';
+    const displayName = this.currentUser()?.name.trim();
+
+    return displayName ? displayName.charAt(0).toUpperCase() : 'U';
   });
 
   readonly canManageUsers = computed(() => {
-    const role = this.currentUser()?.role;
-    return role === 'ESKA' || role === 'Admin';
+    const currentRole = this.currentUser()?.role;
+
+    return currentRole !== undefined && USER_MANAGEMENT_ROLES.includes(currentRole);
   });
 
   readonly isEskaUser = computed(() => this.currentUser()?.role === 'ESKA');
