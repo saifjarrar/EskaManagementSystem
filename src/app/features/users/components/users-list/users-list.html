@@ -1,3 +1,170 @@
-<main class="page">
-  <h1>Users</h1>
+<main class="users-page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow">USER ADMINISTRATION</p>
+      <h1>Users</h1>
+      <p class="page-description">Manage user accounts and access to the system.</p>
+    </div>
+    <button class="primary-button" type="button" (click)="openCreateForm()">
+      <span aria-hidden="true">+</span>
+      Add user
+    </button>
+  </header>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">{{ successMessage() }}</div>
+  }
+
+  <section class="users-panel" aria-label="Users list">
+    <div class="toolbar">
+      <label class="search-field">
+        <span class="sr-only">Search users</span>
+        <input
+          type="search"
+          name="search"
+          placeholder="Search by name or email"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="loadUsers()"
+        />
+      </label>
+      <span class="results-count">{{ users().length }} users</span>
+    </div>
+
+    @if (isLoading()) {
+      <div class="empty-state" role="status">Loading users...</div>
+    } @else if (users().length === 0) {
+      <div class="empty-state">
+        <h2>No users found</h2>
+        <p>Try a different search or add a new user.</p>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">User</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Company</th>
+              <th scope="col">Role</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+                    <span class="user-details">
+                      <strong>{{ user.name }}</strong>
+                      <small>{{ user.email }}</small>
+                    </span>
+                  </div>
+                </td>
+                <td>{{ user.phoneNumber || '—' }}</td>
+                <td>{{ user.companyName || 'ESKA' }}</td>
+                <td><span class="role-label">{{ getUserRole(user) }}</span></td>
+                <td>
+                  <span class="status" [class.status-inactive]="!user.isActive">
+                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button class="text-button" type="button" (click)="openEditForm(user)">Edit</button>
+                    <button class="text-button danger-button" type="button" (click)="deleteUser(user)">Delete</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+
+  @if (showForm) {
+    <div class="form-backdrop">
+      <section class="user-form-panel" role="dialog" aria-modal="true" [attr.aria-label]="editingUser ? 'Edit user' : 'Add user'">
+        <header class="form-header">
+          <div>
+            <p class="eyebrow">{{ editingUser ? 'UPDATE ACCOUNT' : 'NEW ACCOUNT' }}</p>
+            <h2>{{ editingUser ? 'Edit user' : 'Add user' }}</h2>
+          </div>
+          <button class="close-button" type="button" aria-label="Close form" (click)="closeForm()">×</button>
+        </header>
+
+        <form #userForm="ngForm" (ngSubmit)="saveUser()">
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Full name</span>
+              <input name="name" [(ngModel)]="form.name" required maxlength="100" />
+            </label>
+
+            <label class="form-field">
+              <span>Email address</span>
+              <input name="email" type="email" [(ngModel)]="form.email" required maxlength="254" />
+            </label>
+
+            <label class="form-field">
+              <span>Phone number</span>
+              <input name="phoneNumber" type="tel" [(ngModel)]="form.phoneNumber" maxlength="20" />
+            </label>
+
+            @if (!editingUser) {
+              <label class="form-field">
+                <span>Temporary password</span>
+                <input name="password" type="password" [(ngModel)]="form.password" required minlength="8" maxlength="20" autocomplete="new-password" />
+                <small>Must be between 8 and 20 characters.</small>
+              </label>
+            }
+
+            <label class="form-field">
+              <span>Role</span>
+              @if (isEskaUser) {
+                <select name="role" [(ngModel)]="form.role" required>
+                  <option value="ESKA">ESKA</option>
+                  <option value="Admin">Admin</option>
+                  <option value="Normal">Normal</option>
+                </select>
+              } @else {
+                <input value="Normal" disabled />
+              }
+            </label>
+
+            @if (isEskaUser && form.role !== 'ESKA') {
+              <label class="form-field">
+                <span>Company</span>
+                <select name="companyId" [(ngModel)]="form.companyId" required>
+                  <option [ngValue]="null" disabled>Select a company</option>
+                  @for (company of companies(); track company.id) {
+                    <option [ngValue]="company.id">{{ company.name }}</option>
+                  }
+                </select>
+              </label>
+            }
+
+            @if (editingUser) {
+              <label class="checkbox-field">
+                <input name="isActive" type="checkbox" [(ngModel)]="form.isActive" />
+                <span>Account is active</span>
+              </label>
+            }
+          </div>
+
+          <footer class="form-actions">
+            <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
+            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving()">
+              {{ isSaving() ? 'Saving...' : editingUser ? 'Save changes' : 'Create user' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
 </main>
