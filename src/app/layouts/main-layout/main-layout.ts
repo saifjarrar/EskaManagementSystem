@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { UserRole } from '../../features/auth/models/login-response.model';
+import { ROLE_PERMISSIONS } from '../../features/auth/models/role-permissions.model';
 import { AuthService } from '../../core/services/auth.service';
 import { TokenService } from '../../core/services/token.service';
-
-const USER_MANAGEMENT_ROLES: readonly UserRole[] = ['ESKA', 'Admin'];
 
 @Component({
   selector: 'app-main-layout',
@@ -32,11 +30,19 @@ export class MainLayoutComponent {
   readonly canManageUsers = computed(() => {
     const currentRole = this.currentUser()?.role;
 
-    return currentRole !== undefined && USER_MANAGEMENT_ROLES.includes(currentRole);
+    return currentRole !== undefined && ROLE_PERMISSIONS.users.includes(currentRole);
   });
 
-  readonly isEskaUser = computed(() => this.currentUser()?.role === 'ESKA');
-  readonly canAccessDashboard = computed(() => this.currentUser()?.role !== 'Normal');
+  readonly isEskaUser = computed(() => {
+    const currentRole = this.currentUser()?.role;
+
+    return currentRole !== undefined && ROLE_PERMISSIONS.groups.includes(currentRole);
+  });
+  readonly canAccessDashboard = computed(() => {
+    const currentRole = this.currentUser()?.role;
+
+    return currentRole !== undefined && ROLE_PERMISSIONS.dashboard.includes(currentRole);
+  });
 
   signOut(): void {
     this.authService.signOut();
