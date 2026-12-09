@@ -44,6 +44,12 @@ const WORKSPACE_SHORTCUTS: readonly WorkspaceShortcut[] = [
   },
 ];
 
+const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
+  ESKA: 'You have access to system-wide management tools and reports.',
+  Admin: 'You can manage users and groups within your company.',
+  Normal: 'You can review your account details and manage your profile.',
+};
+
 @Component({
   selector: 'app-dashboard-overview',
   standalone: true,
@@ -60,6 +66,11 @@ export class DashboardOverviewComponent {
     () => this.currentUser()?.name.trim() || 'there',
   );
   readonly roleLabel = computed(() => this.currentUser()?.role ?? 'User');
+  readonly roleDescription = computed(() => {
+    const role = this.currentUser()?.role;
+
+    return role ? ROLE_DESCRIPTIONS[role] : 'Your workspace is ready.';
+  });
   readonly workspaceItems = computed(() => {
     const role = this.currentUser()?.role;
 
@@ -67,4 +78,11 @@ export class DashboardOverviewComponent {
       (shortcut) => role !== undefined && shortcut.allowedRoles.includes(role),
     );
   });
+  readonly availableToolsCount = computed(() => this.workspaceItems().length);
+  readonly todayLabel = new Intl.DateTimeFormat('en', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date());
 }
