@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 
-import { UserRole } from '../../features/auth/models/login-response.model';
+import type { UserRole } from '../../features/auth/models/login-response.model';
 import { AuthService } from '../services/auth.service';
 import { TokenService } from '../services/token.service';
 
