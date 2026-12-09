@@ -1,4 +1,4 @@
-@import '../../companies/components/management-page.css';
+@import '../../../companies/components/management-page.css';
 
 .filter-field {
   width: min(100%, 18rem);
