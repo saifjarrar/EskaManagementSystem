@@ -10,7 +10,7 @@ import { finalize } from 'rxjs';
 
 import { MatCardModule } from '@angular/material/card';
 
-import { UserProfile } from '../../models/user-profile.model';
+import type { UserProfile } from '../../models/user-profile.model';
 import { ProfileService } from '../../services/profile.service';
 
 @Component({
