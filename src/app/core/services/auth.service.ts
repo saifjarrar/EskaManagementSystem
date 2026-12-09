@@ -3,11 +3,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import { ChangePasswordRequest } from '../../features/auth/models/change-password-request.model';
-import { ForgotPasswordRequest } from '../../features/auth/models/forgot-password-request.model';
-import { LoginRequest } from '../../features/auth/models/login-request.model';
-import { LoginResponse } from '../../features/auth/models/login-response.model';
-import { ResetPasswordRequest } from '../../features/auth/models/reset-password-request.model';
+import type { ChangePasswordRequest } from '../../features/auth/models/change-password-request.model';
+import type { ForgotPasswordRequest } from '../../features/auth/models/forgot-password-request.model';
+import type { LoginRequest } from '../../features/auth/models/login-request.model';
+import type { LoginResponse } from '../../features/auth/models/login-response.model';
+import type { ResetPasswordRequest } from '../../features/auth/models/reset-password-request.model';
 import { TokenService } from './token.service';
 
 interface AuthOperationResponse {
