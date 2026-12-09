@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+
 import { UserRole } from '../../features/auth/models/login-response.model';
 import { AuthService } from '../services/auth.service';
 import { TokenService } from '../services/token.service';
@@ -14,11 +15,12 @@ export const roleGuard: CanActivateFn = (route) => {
     return router.createUrlTree(['/auth/login']);
   }
 
-  if (!allowedRoles || tokenService.hasRole(allowedRoles)) {
+  if (allowedRoles === undefined || tokenService.hasRole(allowedRoles)) {
     return true;
   }
 
-  return router.createUrlTree(
-    tokenService.currentUser()?.role === 'Normal' ? ['/profile'] : ['/dashboard'],
-  );
+  const fallbackRoute =
+    tokenService.currentUser()?.role === 'Normal' ? '/profile' : '/dashboard';
+
+  return router.createUrlTree([fallbackRoute]);
 };
