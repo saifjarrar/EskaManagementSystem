@@ -13,7 +13,7 @@ export const ROLE_PERMISSIONS: Record<FeaturePermission, readonly UserRole[]> = 
   dashboard: ['ESKA', 'Admin'],
   profile: ['ESKA', 'Admin', 'Normal'],
   users: ['ESKA', 'Admin'],
-  groups: ['ESKA'],
+  groups: ['ESKA', 'Admin'],
   companies: ['ESKA'],
   reports: ['ESKA'],
 };
