@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { ROLE_PERMISSIONS } from './features/auth/models/role-permissions.model';
-import { MainLayoutComponent } from './layouts/main-layout/main-layout';
+import { MainLayoutComponent } from './core/layouts/main-layout/main-layout';
 
 export const routes: Routes = [
   {
@@ -30,9 +30,7 @@ export const routes: Routes = [
         canActivate: [roleGuard],
         data: { roles: ROLE_PERMISSIONS.profile },
         loadChildren: () =>
-          import('./features/profile/profile.routes').then(
-            (feature) => feature.PROFILE_ROUTES,
-          ),
+          import('./features/profile/profile.routes').then((feature) => feature.PROFILE_ROUTES),
       },
       {
         path: 'users',
