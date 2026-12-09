@@ -8,6 +8,7 @@ export type FeaturePermission =
   | 'companies'
   | 'reports';
 
+// Shared UI policy; the backend remains responsible for enforcing API permissions.
 export const ROLE_PERMISSIONS: Record<FeaturePermission, readonly UserRole[]> = {
   dashboard: ['ESKA', 'Admin'],
   profile: ['ESKA', 'Admin', 'Normal'],
