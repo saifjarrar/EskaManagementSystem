@@ -3,13 +3,13 @@
     <div class="welcome-content">
       <p class="eyebrow">ESKA MANAGEMENT SYSTEM</p>
       <p class="today-label">{{ todayLabel }}</p>
-      <h1 id="dashboard-title">Welcome back, {{ displayName }}</h1>
-      <p class="welcome-copy">{{ roleDescription }}</p>
+      <h1 id="dashboard-title">Welcome back, {{ displayName() }}</h1>
+      <p class="welcome-copy">{{ roleDescription() }}</p>
     </div>
 
     <div class="role-chip">
       <span class="role-dot" aria-hidden="true"></span>
-      {{ roleLabel }}
+      {{ roleLabel() }}
     </div>
     <div class="welcome-decoration" aria-hidden="true">E</div>
   </section>
@@ -19,7 +19,7 @@
       <span class="overview-icon tools-icon" aria-hidden="true">▦</span>
       <div>
         <p>Available tools</p>
-        <strong>{{ availableToolsCount }}</strong>
+        <strong>{{ availableToolsCount() }}</strong>
       </div>
     </article>
     <article class="overview-card">
