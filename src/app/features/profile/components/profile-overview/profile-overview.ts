@@ -21,7 +21,7 @@ import { ProfileService } from '../../services/profile.service';
   styleUrl: './profile-overview.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ProfileOverview implements OnInit {
+export class ProfileOverviewComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
 
   readonly profile = signal<UserProfile | null>(null);
