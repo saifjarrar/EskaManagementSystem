@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
-import { ROLE_PERMISSIONS } from '../../features/auth/models/role-permissions.model';
 import { AuthService } from '../../core/services/auth.service';
 import { TokenService } from '../../core/services/token.service';
+import { ROLE_PERMISSIONS } from '../../features/auth/models/role-permissions.model';
 
 @Component({
   selector: 'app-main-layout',
@@ -38,6 +38,7 @@ export class MainLayoutComponent {
 
     return currentRole !== undefined && ROLE_PERMISSIONS.groups.includes(currentRole);
   });
+
   readonly canAccessDashboard = computed(() => {
     const currentRole = this.currentUser()?.role;
 
