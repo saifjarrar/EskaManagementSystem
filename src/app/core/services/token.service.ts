@@ -1,4 +1,5 @@
 import { Injectable, signal } from '@angular/core';
+
 import { UserRole } from '../../features/auth/models/login-response.model';
 
 export interface AuthenticatedUser {
@@ -9,6 +10,7 @@ export interface AuthenticatedUser {
 
 const ACCESS_TOKEN_KEY = 'eska.access-token';
 const AUTHENTICATED_USER_KEY = 'eska.authenticated-user';
+const VALID_USER_ROLES: readonly UserRole[] = ['ESKA', 'Admin', 'Normal'];
 
 @Injectable({ providedIn: 'root' })
 export class TokenService {
@@ -16,7 +18,7 @@ export class TokenService {
     sessionStorage.getItem(ACCESS_TOKEN_KEY),
   );
   private readonly authenticatedUser = signal<AuthenticatedUser | null>(
-    this.readAuthenticatedUser(),
+    this.getStoredUser(),
   );
 
   readonly token = this.accessToken.asReadonly();
@@ -25,13 +27,15 @@ export class TokenService {
   setSession(token: string, user: AuthenticatedUser): void {
     sessionStorage.setItem(ACCESS_TOKEN_KEY, token);
     sessionStorage.setItem(AUTHENTICATED_USER_KEY, JSON.stringify(user));
+
     this.accessToken.set(token);
     this.authenticatedUser.set(user);
   }
 
-  clearToken(): void {
+  clearSession(): void {
     sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     sessionStorage.removeItem(AUTHENTICATED_USER_KEY);
+
     this.accessToken.set(null);
     this.authenticatedUser.set(null);
   }
@@ -42,10 +46,11 @@ export class TokenService {
 
   hasRole(allowedRoles: readonly UserRole[]): boolean {
     const currentRole = this.authenticatedUser()?.role;
+
     return currentRole !== undefined && allowedRoles.includes(currentRole);
   }
 
-  private readAuthenticatedUser(): AuthenticatedUser | null {
+  private getStoredUser(): AuthenticatedUser | null {
     const storedUser = sessionStorage.getItem(AUTHENTICATED_USER_KEY);
 
     if (!storedUser) {
@@ -53,18 +58,31 @@ export class TokenService {
     }
 
     try {
-      const user = JSON.parse(storedUser) as AuthenticatedUser;
-      const validRoles: UserRole[] = ['ESKA', 'Admin', 'Normal'];
+      const user: unknown = JSON.parse(storedUser);
 
-      return user &&
-        typeof user.username === 'string' &&
-        typeof user.name === 'string' &&
-        validRoles.includes(user.role)
-        ? user
-        : null;
+      if (this.isAuthenticatedUser(user)) {
+        return user;
+      }
     } catch {
-      sessionStorage.removeItem(AUTHENTICATED_USER_KEY);
-      return null;
+      // Invalid session data is cleared below so the app starts in a safe state.
     }
+
+    sessionStorage.removeItem(AUTHENTICATED_USER_KEY);
+    return null;
+  }
+
+  private isAuthenticatedUser(value: unknown): value is AuthenticatedUser {
+    if (typeof value !== 'object' || value === null) {
+      return false;
+    }
+
+    const user = value as Record<string, unknown>;
+
+    return (
+      typeof user['username'] === 'string' &&
+      typeof user['name'] === 'string' &&
+      typeof user['role'] === 'string' &&
+      VALID_USER_ROLES.includes(user['role'] as UserRole)
+    );
   }
 }
