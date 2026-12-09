@@ -4,6 +4,6 @@ export const GROUPS_ROUTES: Routes = [
   {
     path: '',
     loadComponent: () =>
-      import('./components/groups-list/groups-list').then((component) => component.GroupsList),
+      import('./components/groups-list/groups-list').then((component) => component.GroupsListComponent),
   },
 ];
