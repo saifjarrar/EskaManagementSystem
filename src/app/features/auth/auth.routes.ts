@@ -10,21 +10,21 @@ export const AUTH_ROUTES: Routes = [
     path: 'change-password',
     loadComponent: () =>
       import('./components/change-password/change-password').then(
-        (component) => component.ChangePassword,
+        (component) => component.ChangePasswordComponent,
       ),
   },
   {
     path: 'forgot-password',
     loadComponent: () =>
       import('./components/forgot-password/forgot-password').then(
-        (component) => component.ForgotPassword,
+        (component) => component.ForgotPasswordComponent,
       ),
   },
   {
     path: 'reset-password',
     loadComponent: () =>
       import('./components/reset-password/reset-password').then(
-        (component) => component.ResetPassword,
+        (component) => component.ResetPasswordComponent,
       ),
   },
   {
