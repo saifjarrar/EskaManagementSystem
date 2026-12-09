@@ -1,7 +1,6 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import {
-  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   OnInit,
@@ -81,13 +80,31 @@ const EMPTY_FORM: UserFormModel = {
   styleUrl: './users-list.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UsersListComponent implements OnInit, AfterViewInit {
+export class UsersListComponent implements OnInit {
   private readonly usersService = inject(UsersService);
   private readonly tokenService = inject(TokenService);
   private readonly snackBar = inject(MatSnackBar);
 
-  @ViewChild(MatPaginator) private paginator!: MatPaginator;
-  @ViewChild(MatSort) private sort!: MatSort;
+  @ViewChild(MatPaginator)
+  set paginator(paginator: MatPaginator | undefined) {
+    if (paginator) this.dataSource.paginator = paginator;
+  }
+
+  @ViewChild(MatSort)
+  set sort(sort: MatSort | undefined) {
+    if (!sort) return;
+
+    this.dataSource.sort = sort;
+    this.dataSource.sortingDataAccessor = (user, property) => {
+      switch (property) {
+        case 'user': return user.name.toLowerCase();
+        case 'company': return user.companyName ?? '';
+        case 'role': return this.getUserRole(user);
+        case 'status': return user.isActive ? 1 : 0;
+        default: return String(user[property as keyof User] ?? '');
+      }
+    };
+  }
 
   readonly dataSource = new MatTableDataSource<User>([]);
   readonly displayedColumns = ['user', 'phone', 'company', 'role', 'status', 'actions'];
@@ -109,20 +126,6 @@ export class UsersListComponent implements OnInit, AfterViewInit {
     if (this.isEskaUser) {
       this.loadCompanies();
     }
-  }
-
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-    this.dataSource.sortingDataAccessor = (user, property) => {
-      switch (property) {
-        case 'user': return user.name.toLowerCase();
-        case 'company': return user.companyName ?? '';
-        case 'role': return this.getUserRole(user);
-        case 'status': return user.isActive ? 1 : 0;
-        default: return user[property as keyof User] as string | number;
-      }
-    };
   }
 
   loadUsers(): void {
