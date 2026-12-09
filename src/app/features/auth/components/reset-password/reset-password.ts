@@ -11,6 +11,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 import { AuthService } from '../../../../core/services/auth.service';
+import { passwordMatchValidator } from '../../validators/password-match.validator';
 
 @Component({
   selector: 'app-reset-password',
@@ -48,7 +49,7 @@ export class ResetPassword {
       [Validators.required, Validators.minLength(8), Validators.maxLength(20)],
     ],
     confirmPassword: ['', [Validators.required]],
-  });
+  }, { validators: passwordMatchValidator });
 
   submit(): void {
     if (this.resetForm.invalid || this.isSubmitting()) {
@@ -57,11 +58,6 @@ export class ResetPassword {
     }
 
     const request = this.resetForm.getRawValue();
-
-    if (request.newPassword !== request.confirmPassword) {
-      this.errorMessage.set('The passwords do not match.');
-      return;
-    }
 
     this.errorMessage.set('');
     this.successMessage.set('');
