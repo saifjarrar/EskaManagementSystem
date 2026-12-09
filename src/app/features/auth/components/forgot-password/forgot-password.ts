@@ -28,7 +28,7 @@ import { AuthService } from '../../../../core/services/auth.service';
   styleUrl: './forgot-password.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ForgotPassword {
+export class ForgotPasswordComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
 
