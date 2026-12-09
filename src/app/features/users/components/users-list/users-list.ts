@@ -23,6 +23,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { finalize } from 'rxjs';
 
 import { TokenService } from '../../../../core/services/token.service';
@@ -74,6 +75,7 @@ const EMPTY_FORM: UserFormModel = {
     MatSnackBarModule,
     MatSortModule,
     MatTableModule,
+    MatTooltipModule,
   ],
   templateUrl: './users-list.html',
   styleUrl: './users-list.css',
