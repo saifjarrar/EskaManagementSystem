@@ -95,7 +95,6 @@ export class ProfileOverviewComponent implements OnInit {
     }
 
     const request: ChangePasswordRequest = {
-      email: userProfile.email,
       currentPassword: this.currentPassword(),
       newPassword: this.newPassword(),
     };
