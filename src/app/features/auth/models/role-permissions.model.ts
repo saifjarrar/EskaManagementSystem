@@ -1,4 +1,4 @@
-import { UserRole } from './login-response.model';
+import type { UserRole } from './login-response.model';
 
 export type FeaturePermission =
   | 'dashboard'
