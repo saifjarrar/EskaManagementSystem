@@ -5,8 +5,8 @@
       <h1>Users</h1>
       <p class="page-description">Manage user accounts and access to the system.</p>
     </div>
-    <button class="primary-button" type="button" (click)="openCreateForm()">
-      <span aria-hidden="true">+</span>
+    <button mat-flat-button color="primary" type="button" (click)="openCreateForm()">
+      <mat-icon>add</mat-icon>
       Add user
     </button>
   </header>
@@ -15,160 +15,200 @@
     <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
   }
 
-  @if (successMessage()) {
-    <div class="alert alert-success" role="status">{{ successMessage() }}</div>
-  }
-
-  <section class="users-panel" aria-label="Users list">
-    <div class="toolbar">
-      <label class="search-field">
-        <span class="sr-only">Search users</span>
-        <input
-          type="search"
-          name="search"
-          placeholder="Search by name or email"
-          [(ngModel)]="searchTerm"
-          (ngModelChange)="loadUsers()"
-        />
-      </label>
-      <span class="results-count">{{ users().length }} users</span>
-    </div>
-
-    @if (isLoading()) {
-      <div class="empty-state" role="status">Loading users...</div>
-    } @else if (users().length === 0) {
-      <div class="empty-state">
-        <h2>No users found</h2>
-        <p>Try a different search or add a new user.</p>
+  <mat-card class="users-panel" appearance="outlined">
+    <mat-card-content>
+      <div class="toolbar">
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Search users</mat-label>
+          <input
+            matInput
+            type="search"
+            name="search"
+            placeholder="Search by name or email"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="loadUsers()"
+          />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+        <span class="results-count">{{ users().length }} users</span>
       </div>
-    } @else {
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">User</th>
-              <th scope="col">Phone</th>
-              <th scope="col">Company</th>
-              <th scope="col">Role</th>
-              <th scope="col">Status</th>
-              <th scope="col"><span class="sr-only">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (user of users(); track user.id) {
-              <tr>
-                <td>
-                  <div class="user-cell">
-                    <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
-                    <span class="user-details">
-                      <strong>{{ user.name }}</strong>
-                      <small>{{ user.email }}</small>
-                    </span>
-                  </div>
-                </td>
-                <td>{{ user.phoneNumber || '—' }}</td>
-                <td>{{ user.companyName || 'ESKA' }}</td>
-                <td><span class="role-label">{{ getUserRole(user) }}</span></td>
-                <td>
-                  <span class="status" [class.status-inactive]="!user.isActive">
-                    {{ user.isActive ? 'Active' : 'Inactive' }}
+
+      @if (isLoading()) {
+        <div class="loading-state" role="status">
+          <mat-spinner diameter="36" />
+          <span>Loading users...</span>
+        </div>
+      } @else if (users().length === 0) {
+        <div class="empty-state">
+          <mat-icon>group_off</mat-icon>
+          <h2>No users found</h2>
+          <p>Try a different search or add a new user.</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="dataSource" matSort>
+            <ng-container matColumnDef="user">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>User</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="user-cell">
+                  <span class="avatar" aria-hidden="true">
+                    {{ user.name.charAt(0).toUpperCase() }}
                   </span>
-                </td>
-                <td>
-                  <div class="row-actions">
-                    <button class="text-button" type="button" (click)="openEditForm(user)">Edit</button>
-                    <button class="text-button danger-button" type="button" (click)="deleteUser(user)">Delete</button>
-                  </div>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  </section>
+                  <span class="user-details">
+                    <strong>{{ user.name }}</strong>
+                    <small>{{ user.email }}</small>
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="phone">
+              <th mat-header-cell *matHeaderCellDef>Phone</th>
+              <td mat-cell *matCellDef="let user">{{ user.phoneNumber || '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="company">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Company</th>
+              <td mat-cell *matCellDef="let user">{{ user.companyName || 'ESKA' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="role">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Role</th>
+              <td mat-cell *matCellDef="let user">
+                <mat-chip>{{ getUserRole(user) }}</mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Status</th>
+              <td mat-cell *matCellDef="let user">
+                <mat-chip [class.inactive-chip]="!user.isActive">
+                  {{ user.isActive ? 'Active' : 'Inactive' }}
+                </mat-chip>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="row-actions">
+                  <button mat-icon-button color="primary" type="button"
+                    aria-label="Edit user" matTooltip="Edit user"
+                    (click)="openEditForm(user)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button mat-icon-button color="warn" type="button"
+                    aria-label="Delete user" matTooltip="Delete user"
+                    (click)="deleteUser(user)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+          </table>
+        </div>
+        <mat-paginator
+          [pageSize]="10"
+          [pageSizeOptions]="[5, 10, 25, 50]"
+          showFirstLastButtons
+          aria-label="Select users page"
+        />
+      }
+    </mat-card-content>
+  </mat-card>
 
   @if (showForm) {
-    <div class="form-backdrop">
-      <section class="user-form-panel" role="dialog" aria-modal="true" [attr.aria-label]="editingUser ? 'Edit user' : 'Add user'">
-        <header class="form-header">
-          <div>
-            <p class="eyebrow">{{ editingUser ? 'UPDATE ACCOUNT' : 'NEW ACCOUNT' }}</p>
-            <h2>{{ editingUser ? 'Edit user' : 'Add user' }}</h2>
-          </div>
-          <button class="close-button" type="button" aria-label="Close form" (click)="closeForm()">×</button>
-        </header>
+    <div class="form-backdrop" (click)="closeForm()">
+      <mat-card class="user-form-panel" role="dialog" aria-modal="true"
+        [attr.aria-label]="editingUser ? 'Edit user' : 'Add user'"
+        (click)="$event.stopPropagation()">
+        <mat-card-header>
+          <mat-card-title>{{ editingUser ? 'Edit user' : 'Add user' }}</mat-card-title>
+          <mat-card-subtitle>
+            {{ editingUser ? 'Update account information' : 'Create a new system account' }}
+          </mat-card-subtitle>
+        </mat-card-header>
 
-        <form #userForm="ngForm" (ngSubmit)="saveUser()">
+        <mat-card-content>
           @if (errorMessage()) {
             <div class="alert alert-error" role="alert">{{ errorMessage() }}</div>
           }
 
-          <div class="form-grid">
-            <label class="form-field">
-              <span>Full name</span>
-              <input name="name" [(ngModel)]="form.name" required maxlength="100" />
-            </label>
+          <form #userForm="ngForm" (ngSubmit)="saveUser()" class="user-form">
+            <mat-form-field appearance="outline">
+              <mat-label>Full name</mat-label>
+              <input matInput name="name" [(ngModel)]="form.name" required maxlength="100" />
+            </mat-form-field>
 
-            <label class="form-field">
-              <span>Email address</span>
-              <input name="email" type="email" [(ngModel)]="form.email" required maxlength="254" />
-            </label>
+            <mat-form-field appearance="outline">
+              <mat-label>Email address</mat-label>
+              <input matInput name="email" type="email" [(ngModel)]="form.email"
+                required maxlength="254" />
+            </mat-form-field>
 
-            <label class="form-field">
-              <span>Phone number</span>
-              <input name="phoneNumber" type="tel" [(ngModel)]="form.phoneNumber" maxlength="20" />
-            </label>
+            <mat-form-field appearance="outline">
+              <mat-label>Phone number</mat-label>
+              <input matInput name="phoneNumber" type="tel"
+                [(ngModel)]="form.phoneNumber" maxlength="20" />
+            </mat-form-field>
 
             @if (!editingUser) {
-              <label class="form-field">
-                <span>Temporary password</span>
-                <input name="password" type="password" [(ngModel)]="form.password" required minlength="8" maxlength="20" autocomplete="new-password" />
-                <small>Must be between 8 and 20 characters.</small>
-              </label>
+              <mat-form-field appearance="outline">
+                <mat-label>Temporary password</mat-label>
+                <input matInput name="password" type="password"
+                  [(ngModel)]="form.password" required minlength="8" maxlength="20"
+                  autocomplete="new-password" />
+                <mat-hint>Must be between 8 and 20 characters.</mat-hint>
+              </mat-form-field>
             }
 
-            <label class="form-field">
-              <span>Role</span>
+            <mat-form-field appearance="outline">
+              <mat-label>Role</mat-label>
               @if (isEskaUser) {
-                <select name="role" [(ngModel)]="form.role" required>
-                  <option value="ESKA">ESKA</option>
-                  <option value="Admin">Admin</option>
-                  <option value="Normal">Normal</option>
-                </select>
+                <mat-select name="role" [(ngModel)]="form.role" required>
+                  <mat-option value="ESKA">ESKA</mat-option>
+                  <mat-option value="Admin">Admin</mat-option>
+                  <mat-option value="Normal">Normal</mat-option>
+                </mat-select>
               } @else {
-                <input value="Normal" disabled />
+                <input matInput value="Normal" disabled />
               }
-            </label>
+            </mat-form-field>
 
             @if (isEskaUser && form.role !== 'ESKA') {
-              <label class="form-field">
-                <span>Company</span>
-                <select name="companyId" [(ngModel)]="form.companyId" required>
-                  <option [ngValue]="null" disabled>Select a company</option>
+              <mat-form-field appearance="outline">
+                <mat-label>Company</mat-label>
+                <mat-select name="companyId" [(ngModel)]="form.companyId" required>
                   @for (company of companies(); track company.id) {
-                    <option [ngValue]="company.id">{{ company.name }}</option>
+                    <mat-option [value]="company.id">{{ company.name }}</mat-option>
                   }
-                </select>
-              </label>
+                </mat-select>
+              </mat-form-field>
             }
 
             @if (editingUser) {
-              <label class="checkbox-field">
-                <input name="isActive" type="checkbox" [(ngModel)]="form.isActive" />
-                <span>Account is active</span>
-              </label>
+              <mat-checkbox name="isActive" [(ngModel)]="form.isActive">
+                Account is active
+              </mat-checkbox>
             }
-          </div>
 
-          <footer class="form-actions">
-            <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
-            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving()">
-              {{ isSaving() ? 'Saving...' : editingUser ? 'Save changes' : 'Create user' }}
-            </button>
-          </footer>
-        </form>
-      </section>
+            <div class="form-actions">
+              <button mat-button type="button" (click)="closeForm()">Cancel</button>
+              <button mat-flat-button color="primary" type="submit"
+                [disabled]="userForm.invalid || isSaving()">
+                @if (isSaving()) {
+                  <mat-spinner diameter="18" />
+                } @else {
+                  {{ editingUser ? 'Save changes' : 'Create user' }}
+                }
+              </button>
+            </div>
+          </form>
+        </mat-card-content>
+      </mat-card>
     </div>
   }
 </main>
