@@ -33,7 +33,7 @@ export class MainLayoutComponent {
     return currentRole !== undefined && ROLE_PERMISSIONS.users.includes(currentRole);
   });
 
-  readonly isEskaUser = computed(() => {
+  readonly canManageGroups = computed(() => {\n    const currentRole = this.currentUser()?.role;\n\n    return currentRole !== undefined && ROLE_PERMISSIONS.groups.includes(currentRole);\n  });\n\n  readonly isEskaUser = computed(() => {
     const currentRole = this.currentUser()?.role;
 
     return currentRole !== undefined && ROLE_PERMISSIONS.groups.includes(currentRole);
