@@ -5,7 +5,7 @@ export const DASHBOARD_ROUTES: Routes = [
     path: '',
     loadComponent: () =>
       import('./components/dashboard-overview/dashboard-overview').then(
-        (component) => component.DashboardOverview,
+        (component) => component.DashboardOverviewComponent,
       ),
   },
 ];
