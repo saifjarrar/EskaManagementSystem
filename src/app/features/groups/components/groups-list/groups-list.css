@@ -1,1 +1,13 @@
-:host{display:block}.page{padding:1rem 0}.page h1{margin:0;color:#172554;font-size:1.5rem}
+:host {
+  display: block;
+}
+
+.page {
+  padding: 1rem 0;
+}
+
+.page h1 {
+  margin: 0;
+  color: #172554;
+  font-size: 1.5rem;
+}
