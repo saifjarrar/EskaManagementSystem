@@ -51,7 +51,7 @@ const WORKSPACE_SHORTCUTS: readonly WorkspaceShortcut[] = [
   styleUrl: './dashboard-overview.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardOverview {
+export class DashboardOverviewComponent {
   private readonly tokenService = inject(TokenService);
   private readonly currentUser = this.tokenService.currentUser;
 
