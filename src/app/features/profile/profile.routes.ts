@@ -5,7 +5,7 @@ export const PROFILE_ROUTES: Routes = [
     path: '',
     loadComponent: () =>
       import('./components/profile-overview/profile-overview').then(
-        (component) => component.ProfileOverview,
+        (component) => component.ProfileOverviewComponent,
       ),
   },
 ];
