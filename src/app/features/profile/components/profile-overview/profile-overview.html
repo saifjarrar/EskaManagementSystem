@@ -1,0 +1,14 @@
+<section class="profile-page">
+ <header class="page-heading"><h1>My profile</h1><p>View your account information.</p></header>
+ @if(isLoading()){<p role="status">Loading profile...</p>}
+ @else if(errorMessage()){<p class="error-message" role="alert">{{errorMessage()}}</p>}
+ @else if(profile();as userProfile){
+  <mat-card class="profile-card"><mat-card-content><dl class="profile-details">
+   <div><dt>Name</dt><dd>{{userProfile.name}}</dd></div>
+   <div><dt>Email</dt><dd>{{userProfile.email}}</dd></div>
+   <div><dt>Phone number</dt><dd>{{userProfile.phoneNumber||'Not provided'}}</dd></div>
+   <div><dt>Company</dt><dd>{{userProfile.companyName||'Not assigned'}}</dd></div>
+   <div><dt>Account status</dt><dd>{{userProfile.isActive?'Active':'Inactive'}}</dd></div>
+  </dl></mat-card-content></mat-card>
+ }
+</section>
