@@ -91,6 +91,56 @@
       </aside>
     </div>
 
+    <section class="password-card profile-edit-card" aria-labelledby="edit-profile-title">
+      <div class="password-heading">
+        <h2 id="edit-profile-title">Edit personal information</h2>
+        <p>Update your display name and contact phone number.</p>
+      </div>
+
+      @if (profileUpdateSuccess()) {
+        <p class="success-message" role="status">{{ profileUpdateSuccess() }}</p>
+      }
+      @if (profileUpdateError()) {
+        <p class="inline-error" role="alert">{{ profileUpdateError() }}</p>
+      }
+
+      <form class="password-form" (ngSubmit)="submitProfileUpdate()">
+        <label class="form-field">
+          <span>Full name</span>
+          <input
+            type="text"
+            name="profileName"
+            maxlength="100"
+            autocomplete="name"
+            required
+            [ngModel]="editableName()"
+            (ngModelChange)="editableName.set($event)"
+          />
+        </label>
+
+        <label class="form-field">
+          <span>Phone number</span>
+          <input
+            type="tel"
+            name="profilePhoneNumber"
+            maxlength="20"
+            autocomplete="tel"
+            [ngModel]="editablePhoneNumber()"
+            (ngModelChange)="editablePhoneNumber.set($event)"
+          />
+        </label>
+
+        <div class="form-actions">
+          <button
+            class="primary-button"
+            type="submit"
+            [disabled]="isUpdatingProfile() || !editableName().trim()"
+          >
+            {{ isUpdatingProfile() ? 'Saving...' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+    </section>
     <section class="password-card" aria-labelledby="password-title">
       <div class="password-heading">
         <h2 id="password-title">Change password</h2>
