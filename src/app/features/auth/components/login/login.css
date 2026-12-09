@@ -1,0 +1,7 @@
+:host { display: block; min-height: 100dvh; }
+.login-page { display: grid; min-height: 100dvh; place-items: center; padding: 1.5rem; background: #f4f6fb; }
+.login-card { width: min(100%, 28rem); padding: 1.5rem; border-radius: 1rem; }
+.login-form { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.login-form button { min-height: 3rem; }
+.login-form a { justify-self: end; font-size: .875rem; }
+.error-message { margin: 0; color: #b3261e; font-size: .875rem; }
