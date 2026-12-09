@@ -55,7 +55,8 @@
   background: #1e40af;
 }
 
-.refresh-button:disabled {
+.refresh-button:disabled,
+.primary-button:disabled {
   cursor: wait;
   opacity: 0.65;
 }
@@ -69,6 +70,7 @@
 
 .profile-card,
 .account-card,
+.password-card,
 .state-panel {
   padding: 1.5rem;
   border: 1px solid #e2e8f0;
@@ -97,7 +99,8 @@
 }
 
 .card-heading h2,
-.account-card h2 {
+.account-card h2,
+.password-heading h2 {
   margin: 0;
   color: #172033;
   font-size: 1.1rem;
@@ -182,6 +185,57 @@
   color: #991b1b;
 }
 
+.password-card {
+  margin-top: 1.25rem;
+}
+
+.password-heading p {
+  margin: 0.4rem 0 1.4rem;
+  color: #64748b;
+}
+
+.password-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+
+.form-field {
+  display: grid;
+  align-content: start;
+  gap: 0.45rem;
+  color: #334155;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.form-field input {
+  width: 100%;
+  min-height: 2.7rem;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.form-field input:focus {
+  border-color: #2563eb;
+  outline: 3px solid rgb(37 99 235 / 12%);
+}
+
+.form-field small {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.form-actions {
+  display: flex;
+  align-items: end;
+}
+
 .state-panel {
   display: grid;
   justify-items: center;
@@ -218,6 +272,11 @@
   margin: 0 0 1rem;
 }
 
+.success-message {
+  margin: 0 0 1rem;
+  color: #166534;
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -233,11 +292,16 @@
   .profile-layout {
     grid-template-columns: 1fr;
   }
+
+  .password-form {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 520px) {
   .profile-card,
-  .account-card {
+  .account-card,
+  .password-card {
     padding: 1.1rem;
   }
 
