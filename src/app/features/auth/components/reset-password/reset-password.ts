@@ -21,7 +21,7 @@ export class ResetPassword {
  readonly isSubmitting=signal(false);readonly errorMessage=signal('');readonly successMessage=signal('');
  readonly resetForm=this.formBuilder.nonNullable.group({
   email:[this.route.snapshot.queryParamMap.get('email')??'',[Validators.required,Validators.email,Validators.maxLength(254)]],
-  code:['',[Validators.required,Validators.pattern(/^\\d{6}$/)]],
+  code:['',[Validators.required,Validators.pattern(/^\d{6}$/)]],
   newPassword:['',[Validators.required,Validators.minLength(8),Validators.maxLength(20)]],
   confirmPassword:['',[Validators.required]],
  });
