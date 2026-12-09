@@ -38,18 +38,21 @@ export class ResetPasswordComponent {
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
 
-  readonly resetForm = this.formBuilder.nonNullable.group({
-    email: [
-      this.route.snapshot.queryParamMap.get('email') ?? '',
-      [Validators.required, Validators.email, Validators.maxLength(254)],
-    ],
-    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-    newPassword: [
-      '',
-      [Validators.required, Validators.minLength(8), Validators.maxLength(20)],
-    ],
-    confirmPassword: ['', [Validators.required]],
-  }, { validators: passwordMatchValidator });
+  readonly resetForm = this.formBuilder.nonNullable.group(
+    {
+      email: [
+        this.route.snapshot.queryParamMap.get('email') ?? '',
+        [Validators.required, Validators.email, Validators.maxLength(254)],
+      ],
+      code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+      newPassword: [
+        '',
+        [Validators.required, Validators.minLength(8), Validators.maxLength(20)],
+      ],
+      confirmPassword: ['', [Validators.required]],
+    },
+    { validators: passwordMatchValidator },
+  );
 
   submit(): void {
     if (this.resetForm.invalid || this.isSubmitting()) {
@@ -57,20 +60,19 @@ export class ResetPasswordComponent {
       return;
     }
 
-    const request = this.resetForm.getRawValue();
-
     this.errorMessage.set('');
     this.successMessage.set('');
     this.isSubmitting.set(true);
 
     this.authService
-      .resetPassword(request)
+      .resetPassword(this.resetForm.getRawValue())
       .pipe(finalize(() => this.isSubmitting.set(false)))
       .subscribe({
         next: (response) => this.successMessage.set(response.message),
         error: (error: HttpErrorResponse) => {
           this.errorMessage.set(
-            error.error?.message ?? 'Unable to reset password. Please check the code and try again.',
+            error.error?.message ??
+              'Unable to reset password. Please check the code and try again.',
           );
         },
       });
