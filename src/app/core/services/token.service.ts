@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-import { UserRole } from '../../features/auth/models/login-response.model';
+import type { UserRole } from '../../features/auth/models/login-response.model';
 
 export interface AuthenticatedUser {
   username: string;
