@@ -12,6 +12,7 @@ import { finalize } from 'rxjs';
 
 import type { ChangePasswordRequest } from '../../models/change-password-request.model';
 import type { UserProfile } from '../../models/user-profile.model';
+import type { UpdateMyProfileRequest } from '../../models/update-my-profile.model';
 import { ProfileService } from '../../services/profile.service';
 
 @Component({
@@ -34,6 +35,11 @@ export class ProfileOverviewComponent implements OnInit {
   readonly isChangingPassword = signal(false);
   readonly passwordError = signal('');
   readonly passwordSuccess = signal('');
+  readonly editableName = signal('');
+  readonly editablePhoneNumber = signal('');
+  readonly isUpdatingProfile = signal(false);
+  readonly profileUpdateError = signal('');
+  readonly profileUpdateSuccess = signal('');
 
   readonly roleLabel = computed(() => {
     const userProfile = this.profile();
@@ -65,7 +71,11 @@ export class ProfileOverviewComponent implements OnInit {
       .getCurrentUserProfile()
       .pipe(finalize(() => this.isLoading.set(false)))
       .subscribe({
-        next: (profile) => this.profile.set(profile),
+        next: (profile) => {
+          this.profile.set(profile);
+          this.editableName.set(profile.name);
+          this.editablePhoneNumber.set(profile.phoneNumber ?? '');
+        },
         error: (error: HttpErrorResponse) => {
           this.errorMessage.set(
             error.error?.message ??
@@ -75,6 +85,47 @@ export class ProfileOverviewComponent implements OnInit {
       });
   }
 
+  submitProfileUpdate(): void {
+    const userProfile = this.profile();
+    const name = this.editableName().trim();
+
+    if (!userProfile || this.isUpdatingProfile()) {
+      return;
+    }
+
+    if (!name) {
+      this.profileUpdateError.set('Name is required.');
+      this.profileUpdateSuccess.set('');
+      return;
+    }
+
+    const request: UpdateMyProfileRequest = {
+      name,
+      phoneNumber: this.editablePhoneNumber().trim() || null,
+    };
+
+    this.isUpdatingProfile.set(true);
+    this.profileUpdateError.set('');
+    this.profileUpdateSuccess.set('');
+
+    this.profileService
+      .updateMyProfile(request)
+      .pipe(finalize(() => this.isUpdatingProfile.set(false)))
+      .subscribe({
+        next: (profile) => {
+          this.profile.set(profile);
+          this.editableName.set(profile.name);
+          this.editablePhoneNumber.set(profile.phoneNumber ?? '');
+          this.profileUpdateSuccess.set('Profile updated successfully.');
+        },
+        error: (error: HttpErrorResponse) => {
+          this.profileUpdateError.set(
+            error.error?.message ??
+              'Unable to update your profile. Please try again.',
+          );
+        },
+      });
+  }
   submitPasswordChange(): void {
     const userProfile = this.profile();
 
