@@ -29,7 +29,7 @@ import { passwordMatchValidator } from '../../validators/password-match.validato
   styleUrl: './reset-password.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ResetPassword {
+export class ResetPasswordComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
