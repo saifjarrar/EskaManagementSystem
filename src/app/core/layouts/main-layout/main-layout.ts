@@ -36,13 +36,13 @@ export class MainLayoutComponent {
   readonly canManageGroups = computed(() => {
     const currentRole = this.currentUser()?.role;
 
-    return currentRole !== undefined && ROLE_PERMISSIONS.companies.includes(currentRole);
+    return currentRole !== undefined && ROLE_PERMISSIONS.groups.includes(currentRole);
   });
 
   readonly isEskaUser = computed(() => {
     const currentRole = this.currentUser()?.role;
 
-    return currentRole !== undefined && ROLE_PERMISSIONS.groups.includes(currentRole);
+    return currentRole !== undefined && ROLE_PERMISSIONS.companies.includes(currentRole);
   });
 
   readonly canAccessDashboard = computed(() => {
