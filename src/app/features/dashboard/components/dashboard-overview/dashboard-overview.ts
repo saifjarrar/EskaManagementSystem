@@ -90,7 +90,6 @@ export class DashboardOverviewComponent implements OnInit {
       (shortcut) => role !== undefined && shortcut.allowedRoles.includes(role),
     );
   });
-  readonly availableToolsCount = computed(() => this.workspaceItems().length);
   ngOnInit(): void {
     this.loadMetrics();
   }
