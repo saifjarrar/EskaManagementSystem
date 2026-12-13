@@ -68,6 +68,7 @@
                 </td>
                 <td>
                   <div class="row-actions">
+                    <button class="text-button" type="button" (click)="openGroupDetails(group)">Details</button>
                     <button class="text-button" type="button" (click)="openEditForm(group)">Edit</button>
                     <button class="text-button danger-button" type="button" (click)="deleteGroup(group)">Delete</button>
                   </div>
@@ -79,6 +80,61 @@
       </div>
     }
   </section>
+
+  @if (selectedGroup(); as group) {
+    <div class="form-backdrop">
+      <section class="form-panel details-panel" role="dialog" aria-modal="true"
+        [attr.aria-label]="group.name + ' details'">
+        <header class="form-header">
+          <div>
+            <p class="eyebrow">GROUP DETAILS</p>
+            <h2>{{ group.name }}</h2>
+            <p class="details-description">{{ group.description || 'No description provided.' }}</p>
+          </div>
+          <button class="close-button" type="button" aria-label="Close details" (click)="closeGroupDetails()">×</button>
+        </header>
+
+        <div class="details-summary">
+          <div><span>Company</span><strong>{{ group.companyName }}</strong></div>
+          <div><span>Status</span><strong>{{ group.isActive ? 'Active' : 'Inactive' }}</strong></div>
+          <div><span>Members</span><strong>{{ groupMembers().length }}</strong></div>
+        </div>
+
+        <section class="members-section" aria-labelledby="members-title">
+          <div class="members-heading">
+            <h3 id="members-title">Group members</h3>
+            <span>{{ groupMembers().length }} assigned</span>
+          </div>
+          @if (isLoadingMembers()) {
+            <p class="empty-state" role="status">Loading members...</p>
+          } @else if (memberError()) {
+            <div class="alert alert-error" role="alert">{{ memberError() }}</div>
+          } @else if (groupMembers().length === 0) {
+            <p class="empty-state">No users are assigned to this group yet.</p>
+          } @else {
+            <div class="members-list">
+              @for (member of groupMembers(); track member.userId) {
+                <article class="member-row">
+                  <div class="member-avatar">{{ member.userName.charAt(0).toUpperCase() }}</div>
+                  <div class="member-info">
+                    <strong>{{ member.userName }}</strong>
+                    <span>{{ member.email }}</span>
+                  </div>
+                  <span class="status" [class.status-inactive]="!member.isActive">
+                    {{ member.isActive ? 'Active' : 'Inactive' }}
+                  </span>
+                </article>
+              }
+            </div>
+          }
+        </section>
+        <footer class="form-actions">
+          <button class="secondary-button" type="button" (click)="closeGroupDetails()">Close</button>
+          <button class="primary-button" type="button" (click)="closeGroupDetails(); openEditForm(group)">Edit group</button>
+        </footer>
+      </section>
+    </div>
+  }
 
   @if (showForm) {
     <div class="form-backdrop">
