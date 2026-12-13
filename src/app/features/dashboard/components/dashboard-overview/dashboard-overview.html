@@ -14,22 +14,39 @@
     <div class="welcome-decoration" aria-hidden="true">E</div>
   </section>
 
-  <section class="overview-grid" aria-label="Workspace overview">
-    <article class="overview-card">
-      <span class="overview-icon tools-icon" aria-hidden="true">▦</span>
-      <div>
-        <p>Available tools</p>
-        <strong>{{ availableToolsCount() }}</strong>
+  @if (roleLabel() === 'ESKA' || roleLabel() === 'Admin') {
+    <section class="metrics-section" aria-label="Live workspace statistics">
+      <div class="metrics-heading">
+        <div>
+          <p class="section-eyebrow">LIVE OVERVIEW</p>
+          <h2>Workspace statistics</h2>
+        </div>
+        @if (isLoadingMetrics()) {
+          <span class="metrics-state" role="status">Refreshing...</span>
+        }
       </div>
-    </article>
-    <article class="overview-card">
-      <span class="overview-icon profile-icon" aria-hidden="true">◎</span>
-      <div>
-        <p>Account access</p>
-        <strong>{{ roleLabel() }}</strong>
-      </div>
-    </article>
-  </section>
+      @if (metricsError()) {
+        <p class="metrics-error" role="alert">{{ metricsError() }}</p>
+      } @else {
+        <div class="overview-grid">
+          <article class="overview-card">
+            <span class="overview-icon tools-icon" aria-hidden="true">♙</span>
+            <div><p>Users</p><strong>{{ metrics().users }}</strong></div>
+          </article>
+          <article class="overview-card">
+            <span class="overview-icon profile-icon" aria-hidden="true">◫</span>
+            <div><p>Groups</p><strong>{{ metrics().groups }}</strong></div>
+          </article>
+          @if (roleLabel() === 'ESKA') {
+            <article class="overview-card">
+              <span class="overview-icon tools-icon" aria-hidden="true">▦</span>
+              <div><p>Companies</p><strong>{{ metrics().companies }}</strong></div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
 
   <section class="workspace-section" aria-labelledby="workspace-title">
     <div class="section-heading">
