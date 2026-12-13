@@ -8,7 +8,7 @@ import { TokenService } from '../../../../core/services/token.service';
 import type { Company } from '../../../companies/models/company.model';
 import { CompaniesService } from '../../../companies/services/companies.service';
 import type { CreateGroupRequest, Group, UpdateGroupRequest } from '../../models/group.model';
-import { GroupsService } from '../../services/groups.service';
+import { GroupsService, type GroupMember } from '../../services/groups.service';
 
 interface GroupFormModel {
   name: string;
@@ -43,6 +43,10 @@ export class GroupsListComponent implements OnInit {
   readonly isSaving = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
+  readonly selectedGroup = signal<Group | null>(null);
+  readonly groupMembers = signal<GroupMember[]>([]);
+  readonly isLoadingMembers = signal(false);
+  readonly memberError = signal('');
 
   readonly isEskaUser = this.tokenService.currentUser()?.role === 'ESKA';
 
@@ -67,6 +71,27 @@ export class GroupsListComponent implements OnInit {
         error: (error: HttpErrorResponse) =>
           this.errorMessage.set(this.getErrorMessage(error, 'Unable to load groups.')),
       });
+  }
+
+  openGroupDetails(group: Group): void {
+    this.selectedGroup.set(group);
+    this.groupMembers.set([]);
+    this.memberError.set('');
+    this.isLoadingMembers.set(true);
+    this.groupsService.getGroupMembers(group.id)
+      .pipe(finalize(() => this.isLoadingMembers.set(false)))
+      .subscribe({
+        next: members => this.groupMembers.set(members),
+        error: (error: HttpErrorResponse) => this.memberError.set(
+          this.getErrorMessage(error, 'Unable to load group members.'),
+        ),
+      });
+  }
+
+  closeGroupDetails(): void {
+    this.selectedGroup.set(null);
+    this.groupMembers.set([]);
+    this.memberError.set('');
   }
 
   openCreateForm(): void {
