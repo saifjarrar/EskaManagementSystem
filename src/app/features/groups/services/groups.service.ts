@@ -10,6 +10,13 @@ import type {
 } from '../models/group.model';
 
 @Injectable({ providedIn: 'root' })
+export interface GroupMember {
+  userId: number;
+  userName: string;
+  email: string;
+  isActive: boolean;
+}
+
 export class GroupsService {
   private readonly http = inject(HttpClient);
   private readonly endpoint = `${environment.apiBaseUrl}/Groups`;
@@ -22,6 +29,10 @@ export class GroupsService {
     if (companyId) params = params.set('companyId', companyId);
 
     return this.http.get<Group[]>(this.endpoint, { params });
+  }
+
+  getGroupMembers(groupId: number): Observable<GroupMember[]> {
+    return this.http.get<GroupMember[]>(`${this.endpoint}/${groupId}/members`);
   }
 
   createGroup(request: CreateGroupRequest): Observable<Group> {
