@@ -13,7 +13,7 @@ import { finalize } from 'rxjs';
 import type { ChangePasswordRequest } from '../../models/change-password-request.model';
 import type { UserProfile } from '../../models/user-profile.model';
 import type { UpdateMyProfileRequest } from '../../models/update-my-profile.model';
-import { ProfileService } from '../../services/profile.service';
+import { ProfileService, type MyGroupSummary } from '../../services/profile.service';
 
 @Component({
   selector: 'app-profile-overview',
@@ -27,6 +27,9 @@ export class ProfileOverviewComponent implements OnInit {
   private readonly profileService = inject(ProfileService);
 
   readonly profile = signal<UserProfile | null>(null);
+  readonly myGroups = signal<MyGroupSummary[]>([]);
+  readonly isLoadingGroups = signal(false);
+  readonly groupsError = signal('');
   readonly isLoading = signal(false);
   readonly errorMessage = signal('');
   readonly currentPassword = signal('');
@@ -73,6 +76,7 @@ export class ProfileOverviewComponent implements OnInit {
       .subscribe({
         next: (profile) => {
           this.profile.set(profile);
+          this.loadMyGroups();
           this.editableName.set(profile.name);
           this.editablePhoneNumber.set(profile.phoneNumber ?? '');
         },
@@ -82,6 +86,20 @@ export class ProfileOverviewComponent implements OnInit {
               'Unable to load your profile. Please try again.',
           );
         },
+      });
+  }
+
+  private loadMyGroups(): void {
+    this.isLoadingGroups.set(true);
+    this.groupsError.set('');
+    this.profileService
+      .getMyGroups()
+      .pipe(finalize(() => this.isLoadingGroups.set(false)))
+      .subscribe({
+        next: result => this.myGroups.set(result.groups ?? []),
+        error: (error: HttpErrorResponse) => this.groupsError.set(
+          error.error?.message ?? 'Unable to load your group memberships.',
+        ),
       });
   }
 
