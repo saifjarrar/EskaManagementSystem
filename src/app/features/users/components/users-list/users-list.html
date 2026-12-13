@@ -144,13 +144,37 @@
             @if (isEskaUser && form.role !== 'ESKA') {
               <label class="form-field">
                 <span>Company</span>
-                <select name="companyId" [(ngModel)]="form.companyId" required>
+                <select name="companyId" [(ngModel)]="form.companyId" (ngModelChange)="onCompanyChanged()" required>
                   <option [ngValue]="null" disabled>Select a company</option>
                   @for (company of companies(); track company.id) {
                     <option [ngValue]="company.id">{{ company.name }}</option>
                   }
                 </select>
               </label>
+            }
+
+            @if (form.role === 'Normal' && (editingUser?.companyId || form.companyId)) {
+              <section class="group-membership" aria-labelledby="group-membership-title">
+                <div class="group-membership-heading">
+                  <span id="group-membership-title">Group membership</span>
+                  <small>Choose the groups this user belongs to.</small>
+                </div>
+                @if (isLoadingGroups()) {
+                  <p class="group-hint" role="status">Loading groups...</p>
+                } @else if (selectableGroups.length === 0) {
+                  <p class="group-hint">No active groups are available for this company.</p>
+                } @else {
+                  <div class="group-options">
+                    @for (group of selectableGroups; track group.id) {
+                      <label class="group-option">
+                        <input type="checkbox" [ngModel]="selectedGroupIds().includes(group.id)"
+                          (ngModelChange)="setGroupSelected(group.id, $event)" [name]="'group-' + group.id" />
+                        <span>{{ group.name }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+              </section>
             }
 
             @if (editingUser) {

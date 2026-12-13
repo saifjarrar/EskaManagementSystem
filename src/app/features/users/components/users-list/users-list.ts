@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, of, switchMap } from 'rxjs';
 
 import { TokenService } from '../../../../core/services/token.service';
 import type {
@@ -18,7 +18,7 @@ import type {
   UpdateUserRequest,
   User,
 } from '../../models/user.model';
-import { UsersService } from '../../services/users.service';
+import { UsersService, type GroupOption } from '../../services/users.service';
 
 interface UserFormModel {
   name: string;
@@ -54,6 +54,9 @@ export class UsersListComponent implements OnInit {
 
   readonly users = signal<User[]>([]);
   readonly companies = signal<CompanyOption[]>([]);
+  readonly availableGroups = signal<GroupOption[]>([]);
+  readonly selectedGroupIds = signal<number[]>([]);
+  readonly isLoadingGroups = signal(false);
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
   readonly errorMessage = signal('');
@@ -91,6 +94,8 @@ export class UsersListComponent implements OnInit {
 
   openCreateForm(): void {
     this.editingUser = null;
+    this.selectedGroupIds.set([]);
+    this.loadAvailableGroups();
     this.form = { ...EMPTY_FORM };
     this.showForm = true;
     this.clearMessages();
@@ -98,6 +103,8 @@ export class UsersListComponent implements OnInit {
 
   openEditForm(user: User): void {
     this.editingUser = user;
+    this.selectedGroupIds.set([]);
+    this.loadAvailableGroups(user);
     this.form = {
       name: user.name,
       email: user.email,
@@ -115,6 +122,8 @@ export class UsersListComponent implements OnInit {
     this.showForm = false;
     this.editingUser = null;
     this.form = { ...EMPTY_FORM };
+    this.selectedGroupIds.set([]);
+    this.availableGroups.set([]);
   }
 
   saveUser(): void {
@@ -135,7 +144,15 @@ export class UsersListComponent implements OnInit {
       : this.usersService.createUser(request as CreateUserRequest);
 
     operation
-      .pipe(finalize(() => this.isSaving.set(false)))
+      .pipe(
+        switchMap((user) => this.form.role === 'ESKA'
+          ? of(null)
+          : this.usersService.assignUserGroups(
+              user.id,
+              this.form.role === 'Normal' ? this.selectedGroupIds() : [],
+            )),
+        finalize(() => this.isSaving.set(false)),
+      )
       .subscribe({
         next: () => {
           this.successMessage.set(
@@ -176,8 +193,46 @@ export class UsersListComponent implements OnInit {
     return user.isAdmin ? 'Admin' : 'Normal';
   }
 
+  get selectableGroups(): GroupOption[] {
+    const companyId = this.editingUser?.companyId ?? this.form.companyId;
+    if (!companyId || this.form.role !== 'Normal') return [];
+    return this.availableGroups().filter(group => group.isActive && group.companyId === companyId);
+  }
+
+  setGroupSelected(groupId: number, selected: boolean): void {
+    this.selectedGroupIds.update(ids => selected
+      ? (ids.includes(groupId) ? ids : [...ids, groupId])
+      : ids.filter(id => id !== groupId));
+  }
+
+  onCompanyChanged(): void {
+    this.selectedGroupIds.set([]);
+  }
+
   trackByUserId(_index: number, user: User): number {
     return user.id;
+  }
+
+  private loadAvailableGroups(user?: User): void {
+    this.isLoadingGroups.set(true);
+    this.usersService.getGroups()
+      .pipe(finalize(() => this.isLoadingGroups.set(false)))
+      .subscribe({
+        next: groups => {
+          this.availableGroups.set(groups);
+          if (user && this.getUserRole(user) === 'Normal') {
+            this.usersService.getUserGroups(user.id).subscribe({
+              next: result => this.selectedGroupIds.set(result.groups.map(group => group.groupId)),
+              error: (error: HttpErrorResponse) => this.errorMessage.set(
+                this.getErrorMessage(error, 'Unable to load user group memberships.'),
+              ),
+            });
+          }
+        },
+        error: (error: HttpErrorResponse) => this.errorMessage.set(
+          this.getErrorMessage(error, 'Unable to load available groups.'),
+        ),
+      });
   }
 
   private loadCompanies(): void {
