@@ -91,6 +91,41 @@
       </aside>
     </div>
 
+    <section class="my-groups-card" aria-labelledby="my-groups-title">
+      <div class="my-groups-heading">
+        <div>
+          <h2 id="my-groups-title">My groups</h2>
+          <p>Groups currently assigned to your account.</p>
+        </div>
+        <span class="groups-count">{{ myGroups().length }} assigned</span>
+      </div>
+      @if (isLoadingGroups()) {
+        <p class="groups-state" role="status">Loading your groups...</p>
+      } @else if (groupsError()) {
+        <p class="inline-error" role="alert">{{ groupsError() }}</p>
+      } @else if (myGroups().length === 0) {
+        <p class="groups-state">You are not assigned to any groups yet.</p>
+      } @else {
+        <div class="my-groups-list">
+          @for (group of myGroups(); track group.groupId) {
+            <article class="my-group-item">
+              <div class="my-group-mark" aria-hidden="true">◫</div>
+              <div class="my-group-info">
+                <strong>{{ group.groupName }}</strong>
+                <span>{{ group.companyName }}</span>
+                @if (group.description) {
+                  <small>{{ group.description }}</small>
+                }
+              </div>
+              <span class="status-badge" [class.status-inactive]="!group.isActive">
+                {{ group.isActive ? 'Active' : 'Inactive' }}
+              </span>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
     <section class="password-card profile-edit-card" aria-labelledby="edit-profile-title">
       <div class="password-heading">
         <h2 id="edit-profile-title">Edit personal information</h2>
