@@ -1,9 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError, finalize } from 'rxjs/operators';
 
 import type { UserRole } from '../../../auth/models/login-response.model';
 import { ROLE_PERMISSIONS } from '../../../auth/models/role-permissions.model';
 import { TokenService } from '../../../../core/services/token.service';
+import { UsersService } from '../../../users/services/users.service';
+import { GroupsService } from '../../../groups/services/groups.service';
+import { CompaniesService } from '../../../companies/services/companies.service';
 
 interface WorkspaceShortcut {
   title: string;
@@ -58,9 +63,16 @@ const ROLE_DESCRIPTIONS: Record<UserRole, string> = {
   styleUrl: './dashboard-overview.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class DashboardOverviewComponent {
+export class DashboardOverviewComponent implements OnInit {
   private readonly tokenService = inject(TokenService);
   private readonly currentUser = this.tokenService.currentUser;
+  private readonly usersService = inject(UsersService);
+  private readonly groupsService = inject(GroupsService);
+  private readonly companiesService = inject(CompaniesService);
+
+  readonly metrics = signal({ users: 0, groups: 0, companies: 0 });
+  readonly isLoadingMetrics = signal(false);
+  readonly metricsError = signal('');
 
   readonly displayName = computed(
     () => this.currentUser()?.name.trim() || 'there',
@@ -79,6 +91,34 @@ export class DashboardOverviewComponent {
     );
   });
   readonly availableToolsCount = computed(() => this.workspaceItems().length);
+  ngOnInit(): void {
+    this.loadMetrics();
+  }
+
+  private loadMetrics(): void {
+    const role = this.currentUser()?.role;
+    if (role !== 'ESKA' && role !== 'Admin') return;
+
+    this.isLoadingMetrics.set(true);
+    this.metricsError.set('');
+    forkJoin({
+      users: this.usersService.getUsers(''),
+      groups: this.groupsService.getGroups(),
+      companies: role === 'ESKA'
+        ? this.companiesService.getCompanies()
+        : of([]),
+    })
+      .pipe(finalize(() => this.isLoadingMetrics.set(false)))
+      .subscribe({
+        next: result => this.metrics.set({
+          users: result.users.length,
+          groups: result.groups.length,
+          companies: result.companies.length,
+        }),
+        error: () => this.metricsError.set('Unable to load workspace statistics. Please refresh to try again.'),
+      });
+  }
+
   readonly todayLabel = new Intl.DateTimeFormat('en', {
     weekday: 'long',
     month: 'long',
