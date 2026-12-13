@@ -311,3 +311,40 @@ h1 {
     transform: none;
   }
 }
+
+.metrics-section {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.metrics-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.metrics-heading h2 {
+  margin: 0;
+  color: #172554;
+  font-size: 1.15rem;
+}
+
+.metrics-state {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.metrics-error {
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #fecaca;
+  border-radius: 0.7rem;
+  color: #991b1b;
+  background: #fef2f2;
+  font-size: 0.85rem;
+}
+
+.metrics-section .overview-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
