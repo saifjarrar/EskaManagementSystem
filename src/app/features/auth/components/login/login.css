@@ -37,3 +37,5 @@
   color: #b3261e;
   font-size: 0.875rem;
 }
+
+@media(max-width:480px){.login-page{padding:.75rem}.login-card{width:100%;padding:1.15rem}.login-form{gap:.85rem}.login-form a{justify-self:start}}
