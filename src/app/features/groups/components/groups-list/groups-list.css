@@ -155,3 +155,7 @@
     flex-wrap: wrap;
   }
 }
+
+
+@media(max-width:760px){.details-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.details-panel .form-actions{align-items:stretch}.details-panel .form-actions button{flex:1 1 8rem}.member-row{align-items:flex-start;flex-wrap:wrap}}
+@media(max-width:420px){.details-summary{grid-template-columns:minmax(0,1fr)}.members-heading{align-items:flex-start;flex-direction:column;gap:.35rem}}
