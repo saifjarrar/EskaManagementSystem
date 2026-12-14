@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -27,6 +27,16 @@ export class MainLayoutComponent {
 
   closeMenu(): void {
     this.isMenuOpen.set(false);
+  }
+
+  @HostListener('document:click', ['$event'])
+  closeMenuOnOutsideClick(event: MouseEvent): void {
+    if (!this.isMenuOpen()) return;
+
+    const target = event.target;
+    if (target instanceof Element && !target.closest('.sidebar, .menu-toggle')) {
+      this.closeMenu();
+    }
   }
   readonly currentYear = new Date().getFullYear();
 
