@@ -348,7 +348,3 @@ h1 {
 .metrics-section .overview-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
 }
-
-
-@media (max-width:760px){.dashboard{gap:1.15rem}.welcome-panel{min-height:0;align-items:flex-start;flex-direction:column;padding:clamp(1.15rem,4vw,1.75rem)}.welcome-decoration{right:-1rem;bottom:-3.5rem;font-size:12rem}.overview-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}.help-panel{align-items:flex-start;flex-wrap:wrap}.help-panel a{margin-left:3.4rem}}
-@media (max-width:480px){.dashboard{gap:1rem}.overview-grid,.workspace-grid{grid-template-columns:minmax(0,1fr)}.overview-card{padding:.95rem}.workspace-card{min-height:0;padding:1rem}.metrics-heading{align-items:flex-start;flex-direction:column;gap:.35rem}.help-panel{padding:1rem}.help-panel a{margin-left:0}}
