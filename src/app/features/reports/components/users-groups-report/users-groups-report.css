@@ -194,3 +194,7 @@ td {
     flex-direction: column;
   }
 }
+
+
+@media(max-width:760px){.report-page{gap:1rem;padding-top:.5rem}.summary-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr))}.toolbar{align-items:stretch;flex-direction:column;padding:.9rem}.search-field,.company-filter{width:100%}.table-wrapper{overflow:visible;padding:.65rem}.table-wrapper table,.table-wrapper tbody{display:block;width:100%}.table-wrapper thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.table-wrapper tbody{display:grid;gap:.7rem}.table-wrapper tr{display:grid;gap:.55rem;padding:.85rem;border:1px solid #e2e8f0;border-radius:.75rem}.table-wrapper td{display:grid;grid-template-columns:minmax(5rem,30%) minmax(0,1fr);gap:.5rem;padding:.15rem 0;border:0;overflow-wrap:anywhere}.table-wrapper td::before{color:#64748b;font-size:.72rem;font-weight:700}.table-wrapper td:nth-child(1)::before{content:"User"}.table-wrapper td:nth-child(2)::before{content:"Email"}.table-wrapper td:nth-child(3)::before{content:"Company"}.table-wrapper td:nth-child(4)::before{content:"Groups"}}
+@media(max-width:420px){.summary-grid{grid-template-columns:minmax(0,1fr)}.summary-card{padding:1rem}.summary-card strong{font-size:1.5rem}.page-header h1{font-size:1.4rem}}
