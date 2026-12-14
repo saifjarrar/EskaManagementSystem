@@ -9,7 +9,6 @@ import type {
   UpdateGroupRequest,
 } from '../models/group.model';
 
-@Injectable({ providedIn: 'root' })
 export interface GroupMember {
   userId: number;
   userName: string;
@@ -17,6 +16,7 @@ export interface GroupMember {
   isActive: boolean;
 }
 
+@Injectable({ providedIn: 'root' })
 export class GroupsService {
   private readonly http = inject(HttpClient);
   private readonly endpoint = `${environment.apiBaseUrl}/Groups`;
