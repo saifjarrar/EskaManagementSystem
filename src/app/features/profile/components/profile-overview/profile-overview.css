@@ -413,3 +413,7 @@
     align-items: flex-start;
   }
 }
+
+
+@media(max-width:760px){.profile-page{min-width:0}.page-heading{align-items:flex-start;flex-direction:column;gap:.9rem;margin-bottom:1.25rem}.refresh-button{width:100%}.profile-layout,.password-form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.profile-card,.account-card,.password-card,.my-groups-card{min-width:0;padding:1rem}.card-heading{align-items:flex-start}.card-heading h2{overflow-wrap:anywhere}.account-row{align-items:flex-start;flex-direction:column;gap:.3rem}.profile-details{grid-template-columns:minmax(0,1fr)}.my-groups-heading{align-items:flex-start;flex-direction:column}.my-group-item{min-width:0;align-items:flex-start}.form-actions,.form-actions button{width:100%}}
