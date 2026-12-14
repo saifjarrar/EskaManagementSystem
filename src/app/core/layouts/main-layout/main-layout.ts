@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -19,6 +19,15 @@ export class MainLayoutComponent {
   private readonly tokenService = inject(TokenService);
 
   readonly currentUser = this.tokenService.currentUser;
+  readonly isMenuOpen = signal(false);
+
+  toggleMenu(): void {
+    this.isMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  closeMenu(): void {
+    this.isMenuOpen.set(false);
+  }
   readonly currentYear = new Date().getFullYear();
 
   readonly userInitial = computed(() => {
