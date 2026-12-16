@@ -3,7 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
-  HostListener,
+  NgZone,
   OnDestroy,
   PLATFORM_ID,
   ViewChild,
@@ -25,6 +25,7 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
   private readonly canvasRef!: ElementRef<HTMLCanvasElement>;
 
   private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly zone = inject(NgZone);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private context: CanvasRenderingContext2D | null = null;
   private resizeObserver?: ResizeObserver;
@@ -52,9 +53,13 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
     if (!this.context) return;
 
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    this.resizeObserver = new ResizeObserver(() => this.resize());
-    this.resizeObserver.observe(this.host.nativeElement);
-    document.addEventListener('visibilitychange', this.onVisibilityChange);
+    this.zone.runOutsideAngular(() => {
+      this.resizeObserver = new ResizeObserver(() => this.resize());
+      this.resizeObserver.observe(this.host.nativeElement);
+      document.addEventListener('visibilitychange', this.onVisibilityChange);
+      document.addEventListener('pointermove', this.onPointerMove, { passive: true });
+      document.addEventListener('pointerdown', this.onPointerDown, { passive: true });
+    });
 
     this.resize();
     this.draw(performance.now());
@@ -66,10 +71,11 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
     cancelAnimationFrame(this.animationFrame);
     this.resizeObserver?.disconnect();
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    document.removeEventListener('pointermove', this.onPointerMove);
+    document.removeEventListener('pointerdown', this.onPointerDown);
   }
 
-  @HostListener('document:pointermove', ['$event'])
-  onPointerMove(event: PointerEvent): void {
+  private readonly onPointerMove = (event: PointerEvent): void => {
     if (!this.context || this.reducedMotion) return;
     const rect = this.host.nativeElement.getBoundingClientRect();
     if (
@@ -88,10 +94,9 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
       y: event.clientY - rect.top,
       movedAt: performance.now(),
     };
-  }
+  };
 
-  @HostListener('document:pointerdown', ['$event'])
-  onPointerDown(event: PointerEvent): void {
+  private readonly onPointerDown = (event: PointerEvent): void => {
     if (!this.context || this.reducedMotion || event.button !== 0) return;
     const rect = this.host.nativeElement.getBoundingClientRect();
     const x = event.clientX - rect.left;
@@ -159,7 +164,7 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
         const intensity = Math.max(0, 0.5 + wave * 0.22 + cloud * 0.28);
         const alpha = 0.035 + intensity * 0.055 + hover * 0.12;
         const seed = Math.abs(Math.sin(row * 127.1 + column * 311.7) * 43758.5453);
-        const glyph = this.glyphs[Math.floor((seed % 1) * this.glyphs.length)];
+        const glyph = this.glyphs[Math.floor((seed % 1) * this.glyphs.length)] ?? '0';
 
         context.fillStyle = hover > 0.08
           ? `rgba(37, 99, 235, ${Math.min(alpha + hover * 0.12, 0.22)})`
