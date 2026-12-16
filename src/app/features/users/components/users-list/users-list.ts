@@ -8,7 +8,7 @@ import {
   signal,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize, of, switchMap } from 'rxjs';
+import { finalize, forkJoin, of, switchMap } from 'rxjs';
 
 import { TokenService } from '../../../../core/services/token.service';
 import type {
@@ -94,17 +94,16 @@ export class UsersListComponent implements OnInit {
 
   openCreateForm(): void {
     this.editingUser = null;
-    this.selectedGroupIds.set([]);
-    this.loadAvailableGroups();
     this.form = { ...EMPTY_FORM };
+    this.selectedGroupIds.set([]);
+    this.availableGroups.set([]);
     this.showForm = true;
     this.clearMessages();
+    this.loadAvailableGroups();
   }
 
   openEditForm(user: User): void {
     this.editingUser = user;
-    this.selectedGroupIds.set([]);
-    this.loadAvailableGroups(user);
     this.form = {
       name: user.name,
       email: user.email,
@@ -114,8 +113,11 @@ export class UsersListComponent implements OnInit {
       companyId: user.companyId,
       isActive: user.isActive,
     };
+    this.selectedGroupIds.set([]);
+    this.availableGroups.set([]);
     this.showForm = true;
     this.clearMessages();
+    this.loadAvailableGroups(user);
   }
 
   closeForm(): void {
@@ -135,6 +137,8 @@ export class UsersListComponent implements OnInit {
     this.clearMessages();
 
     const request = this.buildUserRequest();
+    const role = this.form.role;
+    const groupIds = role === 'Normal' ? [...this.selectedGroupIds()] : [];
 
     const operation = this.editingUser
       ? this.usersService.updateUser(
@@ -145,12 +149,7 @@ export class UsersListComponent implements OnInit {
 
     operation
       .pipe(
-        switchMap((user) => this.form.role === 'ESKA'
-          ? of(null)
-          : this.usersService.assignUserGroups(
-              user.id,
-              this.form.role === 'Normal' ? this.selectedGroupIds() : [],
-            )),
+        switchMap((user) => this.usersService.assignUserGroups(user.id, groupIds)),
         finalize(() => this.isSaving.set(false)),
       )
       .subscribe({
@@ -193,10 +192,22 @@ export class UsersListComponent implements OnInit {
     return user.isAdmin ? 'Admin' : 'Normal';
   }
 
+  get showGroupMembership(): boolean {
+    return this.form.role === 'Normal' && (!this.isEskaUser || this.form.companyId !== null);
+  }
+
   get selectableGroups(): GroupOption[] {
-    const companyId = this.editingUser?.companyId ?? this.form.companyId;
-    if (!companyId || this.form.role !== 'Normal') return [];
-    return this.availableGroups().filter(group => group.isActive && group.companyId === companyId);
+    if (this.form.role !== 'Normal') return [];
+
+    // Admin group queries are already scoped to the admin's company by the API.
+    // ESKA users select a company in the form, including when editing a user.
+    const companyId = this.isEskaUser
+      ? this.form.companyId
+      : this.editingUser?.companyId ?? this.form.companyId;
+
+    return this.availableGroups().filter(group =>
+      group.isActive && (!companyId || group.companyId === companyId),
+    );
   }
 
   setGroupSelected(groupId: number, selected: boolean): void {
@@ -215,22 +226,25 @@ export class UsersListComponent implements OnInit {
 
   private loadAvailableGroups(user?: User): void {
     this.isLoadingGroups.set(true);
-    this.usersService.getGroups()
+
+    const memberships$ = user && this.getUserRole(user) === 'Normal'
+      ? this.usersService.getUserGroups(user.id)
+      : of(null);
+
+    forkJoin({
+      groups: this.usersService.getGroups(),
+      memberships: memberships$,
+    })
       .pipe(finalize(() => this.isLoadingGroups.set(false)))
       .subscribe({
-        next: groups => {
+        next: ({ groups, memberships }) => {
           this.availableGroups.set(groups);
-          if (user && this.getUserRole(user) === 'Normal') {
-            this.usersService.getUserGroups(user.id).subscribe({
-              next: result => this.selectedGroupIds.set(result.groups.map(group => group.groupId)),
-              error: (error: HttpErrorResponse) => this.errorMessage.set(
-                this.getErrorMessage(error, 'Unable to load user group memberships.'),
-              ),
-            });
-          }
+          this.selectedGroupIds.set(
+            memberships?.groups.map(group => group.groupId) ?? [],
+          );
         },
         error: (error: HttpErrorResponse) => this.errorMessage.set(
-          this.getErrorMessage(error, 'Unable to load available groups.'),
+          this.getErrorMessage(error, 'Unable to load groups and user memberships.'),
         ),
       });
   }
