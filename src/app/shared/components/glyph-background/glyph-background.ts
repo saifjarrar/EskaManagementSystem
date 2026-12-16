@@ -105,7 +105,7 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
 
     this.ripples.push({ x, y, startedAt: performance.now() });
     if (this.ripples.length > 4) this.ripples.shift();
-  }
+  };
 
   private resize(): void {
     const canvas = this.canvasRef.nativeElement;
@@ -179,6 +179,7 @@ export class GlyphBackgroundComponent implements AfterViewInit, OnDestroy {
   private drawRipples(context: CanvasRenderingContext2D, time: number): void {
     for (let index = this.ripples.length - 1; index >= 0; index--) {
       const ripple = this.ripples[index];
+      if (!ripple) continue;
       const age = (time - ripple.startedAt) / 1000;
       if (age >= 1.35) {
         this.ripples.splice(index, 1);
