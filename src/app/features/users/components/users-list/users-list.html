@@ -153,11 +153,11 @@
               </label>
             }
 
-            @if (form.role === 'Normal' && (editingUser?.companyId || form.companyId)) {
+            @if (showGroupMembership) {
               <section class="group-membership" aria-labelledby="group-membership-title">
                 <div class="group-membership-heading">
                   <span id="group-membership-title">Group membership</span>
-                  <small>Choose the groups this user belongs to.</small>
+                  <small>Choose the groups this user belongs to. {{ selectedGroupIds().length }} selected.</small>
                 </div>
                 @if (isLoadingGroups()) {
                   <p class="group-hint" role="status">Loading groups...</p>
@@ -187,7 +187,7 @@
 
           <footer class="form-actions">
             <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
-            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving()">
+            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving() || isLoadingGroups() || hasGroupLoadError()">
               {{ isSaving() ? 'Saving...' : editingUser ? 'Save changes' : 'Create user' }}
             </button>
           </footer>
