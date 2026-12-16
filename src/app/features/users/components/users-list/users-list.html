@@ -187,7 +187,7 @@
 
           <footer class="form-actions">
             <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
-            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving() || isLoadingGroups()">
+            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving() || isLoadingGroups() || hasGroupLoadError()">
               {{ isSaving() ? 'Saving...' : editingUser ? 'Save changes' : 'Create user' }}
             </button>
           </footer>
