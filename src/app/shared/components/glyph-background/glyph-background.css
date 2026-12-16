@@ -5,7 +5,7 @@
   display: block;
   overflow: hidden;
   pointer-events: none;
-  contain: strict;
+  contain: paint;
 }
 
 canvas {
