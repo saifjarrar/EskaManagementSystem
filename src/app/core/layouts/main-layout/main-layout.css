@@ -4,6 +4,8 @@
 }
 
 .app-shell {
+  position: relative;
+  isolation: isolate;
   display: grid;
   min-height: 100dvh;
   grid-template-columns: 16.5rem minmax(0, 1fr);
@@ -331,3 +333,30 @@
   .nav-link{flex:initial;min-height:2.85rem;padding:.7rem .8rem;font-size:.88rem}
 }
 @media(prefers-reduced-motion:reduce){.sidebar,.menu-toggle span{transition:none}}
+
+
+/* Keep the animated canvas behind all interactive workspace content. */
+.glyph-background-layer {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sidebar,
+.main-column {
+  position: relative;
+  z-index: 1;
+}
+
+.topbar,
+.page-footer {
+  background: rgb(255 255 255 / 90%);
+  backdrop-filter: blur(12px);
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    z-index: 1001;
+  }
+}
