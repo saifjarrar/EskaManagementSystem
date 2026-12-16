@@ -57,6 +57,7 @@ export class UsersListComponent implements OnInit {
   readonly availableGroups = signal<GroupOption[]>([]);
   readonly selectedGroupIds = signal<number[]>([]);
   readonly isLoadingGroups = signal(false);
+  readonly hasGroupLoadError = signal(false);
   readonly isLoading = signal(false);
   readonly isSaving = signal(false);
   readonly errorMessage = signal('');
@@ -126,6 +127,7 @@ export class UsersListComponent implements OnInit {
     this.form = { ...EMPTY_FORM };
     this.selectedGroupIds.set([]);
     this.availableGroups.set([]);
+    this.hasGroupLoadError.set(false);
   }
 
   saveUser(): void {
@@ -226,6 +228,7 @@ export class UsersListComponent implements OnInit {
 
   private loadAvailableGroups(user?: User): void {
     this.isLoadingGroups.set(true);
+    this.hasGroupLoadError.set(false);
 
     const memberships$ = user && this.getUserRole(user) === 'Normal'
       ? this.usersService.getUserGroups(user.id)
@@ -239,13 +242,21 @@ export class UsersListComponent implements OnInit {
       .subscribe({
         next: ({ groups, memberships }) => {
           this.availableGroups.set(groups);
+          const selectableGroupIds = new Set(
+            this.selectableGroups.map(group => group.id),
+          );
           this.selectedGroupIds.set(
-            memberships?.groups.map(group => group.groupId) ?? [],
+            memberships?.groups
+              .filter(group => selectableGroupIds.has(group.groupId))
+              .map(group => group.groupId) ?? [],
           );
         },
-        error: (error: HttpErrorResponse) => this.errorMessage.set(
-          this.getErrorMessage(error, 'Unable to load groups and user memberships.'),
-        ),
+        error: (error: HttpErrorResponse) => {
+          this.hasGroupLoadError.set(true);
+          this.errorMessage.set(
+            this.getErrorMessage(error, 'Unable to load groups and user memberships.'),
+          );
+        },
       });
   }
 
