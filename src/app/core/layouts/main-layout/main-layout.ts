@@ -4,12 +4,11 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
 import { AuthService } from '../../services/auth.service';
 import { TokenService } from '../../services/token.service';
 import { ROLE_PERMISSIONS } from '../../../features/auth/models/role-permissions.model';
-import { GlyphBackgroundComponent } from '../../../shared/components/glyph-background/glyph-background';
 
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, GlyphBackgroundComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
