@@ -1,4 +1,4 @@
-<main class="users-page">
+<section class="users-page">
   <header class="page-header">
     <div>
       <p class="eyebrow">USER ADMINISTRATION</p>
@@ -6,7 +6,7 @@
       <p class="page-description">Manage user accounts and access to the system.</p>
     </div>
     <button class="primary-button" type="button" (click)="openCreateForm()">
-      <span aria-hidden="true">+</span>
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#plus" /></svg>
       Add user
     </button>
   </header>
@@ -21,7 +21,8 @@
 
   <section class="users-panel" aria-label="Users list">
     <div class="toolbar">
-      <label class="search-field">
+      <label class="search-field"
+        ><svg aria-hidden="true" class="icon"><use href="icons.svg#search" /></svg>
         <span class="sr-only">Search users</span>
         <input
           type="search"
@@ -31,7 +32,9 @@
           (ngModelChange)="loadUsers()"
         />
       </label>
-      <span class="results-count">{{ users().length }} users</span>
+      <span class="results-count"
+        >{{ users().length }} {{ users().length === 1 ? 'user' : 'users' }}</span
+      >
     </div>
 
     @if (isLoading()) {
@@ -59,25 +62,45 @@
               <tr>
                 <td>
                   <div class="user-cell">
-                    <span class="avatar" aria-hidden="true">{{ user.name.charAt(0).toUpperCase() }}</span>
+                    <span class="avatar" aria-hidden="true">{{
+                      user.name.charAt(0).toUpperCase()
+                    }}</span>
                     <span class="user-details">
                       <strong>{{ user.name }}</strong>
                       <small>{{ user.email }}</small>
                     </span>
                   </div>
                 </td>
-                <td>{{ user.phoneNumber || '—' }}</td>
-                <td>{{ user.companyName || 'ESKA' }}</td>
-                <td><span class="role-label">{{ getUserRole(user) }}</span></td>
-                <td>
+                <td data-label="Phone">{{ user.phoneNumber || '—' }}</td>
+                <td data-label="Company">{{ user.companyName || 'ESKA' }}</td>
+                <td data-label="Role">
+                  <span class="role-label">{{ getUserRole(user) }}</span>
+                </td>
+                <td data-label="Status">
                   <span class="status" [class.status-inactive]="!user.isActive">
                     {{ user.isActive ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
                 <td>
                   <div class="row-actions">
-                    <button class="text-button" type="button" (click)="openEditForm(user)">Edit</button>
-                    <button class="text-button danger-button" type="button" (click)="deleteUser(user)">Delete</button>
+                    <button
+                      title="Edit"
+                      aria-label="Edit"
+                      class="text-button"
+                      type="button"
+                      (click)="openEditForm(user)"
+                    >
+                      <svg aria-hidden="true" class="icon"><use href="icons.svg#edit" /></svg>
+                    </button>
+                    <button
+                      title="Delete"
+                      aria-label="Delete"
+                      class="text-button danger-button"
+                      type="button"
+                      (click)="deleteUser(user)"
+                    >
+                      <svg aria-hidden="true" class="icon"><use href="icons.svg#delete" /></svg>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -90,13 +113,21 @@
 
   @if (showForm) {
     <div class="form-backdrop">
-      <section class="user-form-panel" role="dialog" aria-modal="true" [attr.aria-label]="editingUser ? 'Edit user' : 'Add user'">
+      <section
+        (keydown.escape)="closeForm()"
+        class="user-form-panel"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="editingUser ? 'Edit user' : 'Add user'"
+      >
         <header class="form-header">
           <div>
             <p class="eyebrow">{{ editingUser ? 'UPDATE ACCOUNT' : 'NEW ACCOUNT' }}</p>
             <h2>{{ editingUser ? 'Edit user' : 'Add user' }}</h2>
           </div>
-          <button class="close-button" type="button" aria-label="Close form" (click)="closeForm()">×</button>
+          <button class="close-button" type="button" aria-label="Close form" (click)="closeForm()">
+            ×
+          </button>
         </header>
 
         <form #userForm="ngForm" (ngSubmit)="saveUser()">
@@ -123,7 +154,15 @@
             @if (!editingUser) {
               <label class="form-field">
                 <span>Temporary password</span>
-                <input name="password" type="password" [(ngModel)]="form.password" required minlength="8" maxlength="20" autocomplete="new-password" />
+                <input
+                  name="password"
+                  type="password"
+                  [(ngModel)]="form.password"
+                  required
+                  minlength="8"
+                  maxlength="20"
+                  autocomplete="new-password"
+                />
                 <small>Must be between 8 and 20 characters.</small>
               </label>
             }
@@ -143,8 +182,13 @@
 
             @if (isEskaUser && form.role !== 'ESKA') {
               <label class="form-field">
-                <span>Company</span>
-                <select name="companyId" [(ngModel)]="form.companyId" (ngModelChange)="onCompanyChanged()" required>
+                <span class="sr-only">Company</span>
+                <select
+                  name="companyId"
+                  [(ngModel)]="form.companyId"
+                  (ngModelChange)="onCompanyChanged()"
+                  required
+                >
                   <option [ngValue]="null" disabled>Select a company</option>
                   @for (company of companies(); track company.id) {
                     <option [ngValue]="company.id">{{ company.name }}</option>
@@ -157,7 +201,10 @@
               <section class="group-membership" aria-labelledby="group-membership-title">
                 <div class="group-membership-heading">
                   <span id="group-membership-title">Group membership</span>
-                  <small>Choose the groups this user belongs to. {{ selectedGroupIds().length }} selected.</small>
+                  <small
+                    >Choose the groups this user belongs to.
+                    {{ selectedGroupIds().length }} selected.</small
+                  >
                 </div>
                 @if (isLoadingGroups()) {
                   <p class="group-hint" role="status">Loading groups...</p>
@@ -167,8 +214,12 @@
                   <div class="group-options">
                     @for (group of selectableGroups; track group.id) {
                       <label class="group-option">
-                        <input type="checkbox" [ngModel]="selectedGroupIds().includes(group.id)"
-                          (ngModelChange)="setGroupSelected(group.id, $event)" [name]="'group-' + group.id" />
+                        <input
+                          type="checkbox"
+                          [ngModel]="selectedGroupIds().includes(group.id)"
+                          (ngModelChange)="setGroupSelected(group.id, $event)"
+                          [name]="'group-' + group.id"
+                        />
                         <span>{{ group.name }}</span>
                       </label>
                     }
@@ -187,7 +238,13 @@
 
           <footer class="form-actions">
             <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
-            <button class="primary-button" type="submit" [disabled]="userForm.invalid || isSaving() || isLoadingGroups() || hasGroupLoadError()">
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="
+                userForm.invalid || isSaving() || isLoadingGroups() || hasGroupLoadError()
+              "
+            >
               {{ isSaving() ? 'Saving...' : editingUser ? 'Save changes' : 'Create user' }}
             </button>
           </footer>
@@ -195,4 +252,4 @@
       </section>
     </div>
   }
-</main>
+</section>
