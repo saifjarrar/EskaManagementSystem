@@ -5,7 +5,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { ThemeToggle } from '../../../../shared/theme-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -19,13 +19,12 @@ import { AuthService } from '../../../../core/services/auth.service';
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
-    MatCardModule,
+    ThemeToggle,
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
   ],
   templateUrl: './change-password.html',
-  styleUrl: './change-password.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangePasswordComponent {
@@ -33,6 +32,7 @@ export class ChangePasswordComponent {
   private readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
 
+  readonly year = new Date().getFullYear();
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
@@ -43,10 +43,7 @@ export class ChangePasswordComponent {
       [Validators.required, Validators.email, Validators.maxLength(254)],
     ],
     currentPassword: ['', [Validators.required, Validators.maxLength(20)]],
-    newPassword: [
-      '',
-      [Validators.required, Validators.minLength(8), Validators.maxLength(20)],
-    ],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(20)]],
   });
 
   submit(): void {
