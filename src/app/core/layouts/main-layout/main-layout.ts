@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, HostListener, inject, signal } from '@angular/core';
+import { ThemeToggle } from '../../../shared/theme-toggle';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  inject,
+  signal,
+} from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../services/auth.service';
@@ -8,7 +16,7 @@ import { ROLE_PERMISSIONS } from '../../../features/auth/models/role-permissions
 @Component({
   selector: 'app-main-layout',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [ThemeToggle, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,6 +33,7 @@ export class MainLayoutComponent {
     this.isMenuOpen.update((isOpen) => !isOpen);
   }
 
+  @HostListener('document:keydown.escape')
   closeMenu(): void {
     this.isMenuOpen.set(false);
   }
