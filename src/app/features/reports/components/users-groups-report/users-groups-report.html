@@ -1,22 +1,25 @@
-<main class="report-page">
+<section class="report-page">
   <header class="page-header">
     <div>
       <p class="eyebrow">SYSTEM ANALYTICS</p>
-      <h1>Users vs Groups Report</h1>
+      <h1>Group membership report</h1>
       <p class="page-description">Review users, their companies, and assigned groups.</p>
     </div>
   </header>
 
   <section class="summary-grid" aria-label="Report summary">
     <article class="summary-card">
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#users" /></svg>
       <span>Total users</span>
       <strong>{{ totalUsers() }}</strong>
     </article>
     <article class="summary-card">
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#profile" /></svg>
       <span>Users assigned to groups</span>
       <strong>{{ usersWithGroups() }}</strong>
     </article>
     <article class="summary-card">
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#groups" /></svg>
       <span>Total group assignments</span>
       <strong>{{ totalAssignments() }}</strong>
     </article>
@@ -24,8 +27,9 @@
 
   <section class="report-panel" aria-label="Users and groups report">
     <div class="toolbar">
-      <label class="search-field">
-        <span>Search report</span>
+      <label class="search-field"
+        ><svg aria-hidden="true" class="icon"><use href="icons.svg#search" /></svg>
+        <span class="sr-only">Search report</span>
         <input
           type="search"
           placeholder="Name, email, company or group"
@@ -35,11 +39,8 @@
       </label>
 
       <label class="company-filter">
-        <span>Company</span>
-        <select
-          [ngModel]="selectedCompanyId() ?? ''"
-          (ngModelChange)="onCompanyChange($event)"
-        >
+        <span class="sr-only">Company</span>
+        <select [ngModel]="selectedCompanyId() ?? ''" (ngModelChange)="onCompanyChange($event)">
           <option value="">All companies</option>
           @for (company of companies(); track company.id) {
             <option [value]="company.id">{{ company.name }}</option>
@@ -47,9 +48,7 @@
         </select>
       </label>
 
-      <button class="secondary-button" type="button" (click)="clearFilters()">
-        Clear filters
-      </button>
+      <button class="secondary-button" type="button" (click)="clearFilters()">Clear filters</button>
     </div>
 
     @if (errorMessage()) {
@@ -75,9 +74,9 @@
             @for (item of reportItems(); track item.userId) {
               <tr>
                 <td class="user-name">{{ item.userName }}</td>
-                <td>{{ item.email }}</td>
-                <td>{{ item.companyName || '—' }}</td>
-                <td>
+                <td data-label="Email">{{ item.email }}</td>
+                <td data-label="Company">{{ item.companyName || '—' }}</td>
+                <td data-label="Groups">
                   @if (item.groupNames.length > 0) {
                     <div class="group-list">
                       @for (groupName of item.groupNames; track groupName) {
@@ -93,7 +92,9 @@
           </tbody>
         </table>
       </div>
-      <p class="results-count">Showing {{ reportItems().length }} users</p>
+      <p class="results-count">
+        Showing {{ reportItems().length }} {{ reportItems().length === 1 ? 'user' : 'users' }}
+      </p>
     }
   </section>
-</main>
+</section>
