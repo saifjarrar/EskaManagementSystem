@@ -1,11 +1,13 @@
-<main class="management-page">
+<section class="management-page">
   <header class="page-header">
     <div>
       <p class="eyebrow">ORGANIZATION MANAGEMENT</p>
       <h1>Companies</h1>
       <p class="page-description">Create and manage companies in the ESKA system.</p>
     </div>
-    <button class="primary-button" type="button" (click)="openCreateForm()">+ Add company</button>
+    <button class="primary-button" type="button" (click)="openCreateForm()">
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#plus" /></svg> Add company
+    </button>
   </header>
 
   @if (errorMessage()) {
@@ -17,12 +19,20 @@
 
   <section class="management-panel" aria-label="Companies list">
     <div class="toolbar">
-      <label class="search-field">
+      <label class="search-field"
+        ><svg aria-hidden="true" class="icon"><use href="icons.svg#search" /></svg>
         <span class="sr-only">Search companies</span>
-        <input type="search" name="search" placeholder="Search companies..."
-          [(ngModel)]="searchTerm" (ngModelChange)="loadCompanies()" />
+        <input
+          type="search"
+          name="search"
+          placeholder="Search companies..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="loadCompanies()"
+        />
       </label>
-      <span class="results-count">{{ companies().length }} companies</span>
+      <span class="results-count"
+        >{{ companies().length }} {{ companies().length === 1 ? 'company' : 'companies' }}</span
+      >
     </div>
 
     @if (isLoading()) {
@@ -47,18 +57,39 @@
           <tbody>
             @for (company of companies(); track company.id) {
               <tr>
-                <td><strong class="company-name">{{ company.name }}</strong></td>
-                <td>{{ company.email || '—' }}</td>
-                <td>{{ company.phoneNumber || '—' }}</td>
                 <td>
+                  <strong class="company-name"
+                    ><svg aria-hidden="true" class="icon"><use href="icons.svg#companies" /></svg
+                    >{{ company.name }}</strong
+                  >
+                </td>
+                <td data-label="Email">{{ company.email || '—' }}</td>
+                <td data-label="Phone">{{ company.phoneNumber || '—' }}</td>
+                <td data-label="Status">
                   <span class="status" [class.status-inactive]="!company.isActive">
                     {{ company.isActive ? 'Active' : 'Inactive' }}
                   </span>
                 </td>
                 <td>
                   <div class="row-actions">
-                    <button class="text-button" type="button" (click)="openEditForm(company)">Edit</button>
-                    <button class="text-button danger-button" type="button" (click)="deleteCompany(company)">Delete</button>
+                    <button
+                      title="Edit"
+                      aria-label="Edit"
+                      class="text-button"
+                      type="button"
+                      (click)="openEditForm(company)"
+                    >
+                      <svg aria-hidden="true" class="icon"><use href="icons.svg#edit" /></svg>
+                    </button>
+                    <button
+                      title="Delete"
+                      aria-label="Delete"
+                      class="text-button danger-button"
+                      type="button"
+                      (click)="deleteCompany(company)"
+                    >
+                      <svg aria-hidden="true" class="icon"><use href="icons.svg#delete" /></svg>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -71,14 +102,21 @@
 
   @if (showForm) {
     <div class="form-backdrop">
-      <section class="form-panel" role="dialog" aria-modal="true"
-        [attr.aria-label]="editingCompany ? 'Edit company' : 'Add company'">
+      <section
+        (keydown.escape)="closeForm()"
+        class="form-panel"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="editingCompany ? 'Edit company' : 'Add company'"
+      >
         <header class="form-header">
           <div>
             <p class="eyebrow">{{ editingCompany ? 'UPDATE COMPANY' : 'NEW COMPANY' }}</p>
             <h2>{{ editingCompany ? 'Edit company' : 'Add company' }}</h2>
           </div>
-          <button class="close-button" type="button" aria-label="Close form" (click)="closeForm()">×</button>
+          <button class="close-button" type="button" aria-label="Close form" (click)="closeForm()">
+            ×
+          </button>
         </header>
 
         <form #companyForm="ngForm" (ngSubmit)="saveCompany()">
@@ -107,7 +145,11 @@
           </div>
           <footer class="form-actions">
             <button class="secondary-button" type="button" (click)="closeForm()">Cancel</button>
-            <button class="primary-button" type="submit" [disabled]="companyForm.invalid || isSaving()">
+            <button
+              class="primary-button"
+              type="submit"
+              [disabled]="companyForm.invalid || isSaving()"
+            >
               {{ isSaving() ? 'Saving...' : editingCompany ? 'Save changes' : 'Create company' }}
             </button>
           </footer>
@@ -115,4 +157,4 @@
       </section>
     </div>
   }
-</main>
+</section>
