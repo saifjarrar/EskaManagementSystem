@@ -1,20 +1,17 @@
-<main class="login-page">
-  <mat-card class="login-card">
-    <mat-card-header>
-      <mat-card-title>Welcome to Eska</mat-card-title>
-      <mat-card-subtitle>
-        Sign in to continue to your account
-      </mat-card-subtitle>
-    </mat-card-header>
-
-    <mat-card-content>
-      <form
-        class="login-form"
-        [formGroup]="loginForm"
-        (ngSubmit)="submit()"
-      >
-        <mat-form-field appearance="outline">
-          <mat-label>Email address</mat-label>
+<main class="auth-page">
+  <div class="auth-column">
+    <header>
+      <span class="brand"><img src="eska.svg" alt="" />ESKA</span><app-theme-toggle />
+    </header>
+    <section class="auth-box">
+      <h1>Welcome back</h1>
+      <p>Sign in to your ESKA workspace.</p>
+      <form class="auth-form" [formGroup]="loginForm" (ngSubmit)="submit()">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Email address</mat-label
+          ><svg aria-hidden="true" matIconPrefix class="icon prefix">
+            <use href="icons.svg#mail" />
+          </svg>
           <input
             matInput
             type="email"
@@ -30,14 +27,31 @@
           }
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Password</mat-label>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Password</mat-label
+          ><svg aria-hidden="true" matIconPrefix class="icon prefix">
+            <use href="icons.svg#lock" />
+          </svg>
           <input
             matInput
-            type="password"
+            [type]="visible() ? 'text' : 'password'"
+            placeholder="Enter your password"
             formControlName="password"
             autocomplete="current-password"
           />
+          <button
+            matIconSuffix
+            type="button"
+            class="icon-button"
+            (click)="visible.set(!visible())"
+            [attr.aria-label]="visible() ? 'Hide password' : 'Show password'"
+          >
+            @if (visible()) {
+              <svg aria-hidden="true" class="icon"><use href="icons.svg#eye-off" /></svg>
+            } @else {
+              <svg aria-hidden="true" class="icon"><use href="icons.svg#eye" /></svg>
+            }
+          </button>
 
           @if (loginForm.controls.password.hasError('required')) {
             <mat-error>Password is required.</mat-error>
@@ -48,21 +62,18 @@
           <p class="error-message" role="alert">{{ errorMessage() }}</p>
         }
 
-        <a routerLink="/auth/forgot-password">Forgot password?</a>
+        <a class="forgot" routerLink="/auth/forgot-password">Forgot password?</a>
 
-        <button
-          mat-flat-button
-          color="primary"
-          type="submit"
-          [disabled]="loginForm.invalid || isSubmitting()"
-        >
+        <button class="primary-button" type="submit" [disabled]="isSubmitting()">
           @if (isSubmitting()) {
             <mat-spinner diameter="20" />
           } @else {
-            Sign in
+            Sign in <svg aria-hidden="true" class="icon"><use href="icons.svg#arrow" /></svg>
           }
         </button>
       </form>
-    </mat-card-content>
-  </mat-card>
+    </section>
+    <footer>© {{ year }} ESKA Management System</footer>
+  </div>
+  <div class="auth-art" aria-hidden="true">Your organization,<br />in one place.</div>
 </main>
