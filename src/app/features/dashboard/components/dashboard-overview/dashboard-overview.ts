@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { finalize } from 'rxjs/operators';
@@ -13,7 +20,7 @@ import { CompaniesService } from '../../../companies/services/companies.service'
 interface WorkspaceShortcut {
   title: string;
   description: string;
-  icon: string;
+  icon: 'users' | 'groups' | 'companies' | 'reports';
   route: string;
   allowedRoles: readonly UserRole[];
 }
@@ -22,28 +29,28 @@ const WORKSPACE_SHORTCUTS: readonly WorkspaceShortcut[] = [
   {
     title: 'Users',
     description: 'View and manage the people in your organization.',
-    icon: '👥',
+    icon: 'users',
     route: '/users',
     allowedRoles: ROLE_PERMISSIONS.users,
   },
   {
     title: 'Groups',
     description: 'Organize users into groups and manage memberships.',
-    icon: '◫',
+    icon: 'groups',
     route: '/groups',
     allowedRoles: ROLE_PERMISSIONS.groups,
   },
   {
     title: 'Companies',
     description: 'Manage the companies registered in the system.',
-    icon: '▦',
+    icon: 'companies',
     route: '/companies',
     allowedRoles: ROLE_PERMISSIONS.companies,
   },
   {
     title: 'Reports',
     description: 'Review system reports and management information.',
-    icon: '▤',
+    icon: 'reports',
     route: '/reports',
     allowedRoles: ROLE_PERMISSIONS.reports,
   },
@@ -74,9 +81,7 @@ export class DashboardOverviewComponent implements OnInit {
   readonly isLoadingMetrics = signal(false);
   readonly metricsError = signal('');
 
-  readonly displayName = computed(
-    () => this.currentUser()?.name.trim() || 'there',
-  );
+  readonly displayName = computed(() => this.currentUser()?.name.trim() || 'there');
   readonly roleLabel = computed(() => this.currentUser()?.role ?? 'User');
   readonly roleDescription = computed(() => {
     const role = this.currentUser()?.role;
@@ -94,7 +99,7 @@ export class DashboardOverviewComponent implements OnInit {
     this.loadMetrics();
   }
 
-  private loadMetrics(): void {
+  loadMetrics(): void {
     const role = this.currentUser()?.role;
     if (role !== 'ESKA' && role !== 'Admin') return;
 
@@ -103,18 +108,17 @@ export class DashboardOverviewComponent implements OnInit {
     forkJoin({
       users: this.usersService.getUsers(''),
       groups: this.groupsService.getGroups(),
-      companies: role === 'ESKA'
-        ? this.companiesService.getCompanies()
-        : of([]),
+      companies: role === 'ESKA' ? this.companiesService.getCompanies() : of([]),
     })
       .pipe(finalize(() => this.isLoadingMetrics.set(false)))
       .subscribe({
-        next: result => this.metrics.set({
-          users: result.users.length,
-          groups: result.groups.length,
-          companies: result.companies.length,
-        }),
-        error: () => this.metricsError.set('Unable to load workspace statistics. Please refresh to try again.'),
+        next: (result) =>
+          this.metrics.set({
+            users: result.users.length,
+            groups: result.groups.length,
+            companies: result.companies.length,
+          }),
+        error: () => this.metricsError.set('Could not load totals. Select Refresh to try again.'),
       });
   }
 
