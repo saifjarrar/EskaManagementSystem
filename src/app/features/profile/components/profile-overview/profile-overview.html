@@ -3,17 +3,11 @@
     <div>
       <p class="eyebrow">Account</p>
       <h1>My profile</h1>
-      <p class="page-description">
-        View your personal information and account details.
-      </p>
+      <p class="page-description">View your personal information and account details.</p>
     </div>
 
-    <button
-      class="refresh-button"
-      type="button"
-      [disabled]="isLoading()"
-      (click)="loadProfile()"
-    >
+    <button class="refresh-button" type="button" [disabled]="isLoading()" (click)="loadProfile()">
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#refresh" /></svg>
       {{ isLoading() ? 'Refreshing...' : 'Refresh profile' }}
     </button>
   </header>
@@ -27,9 +21,7 @@
     <div class="state-panel error-panel" role="alert">
       <h2>Unable to load profile</h2>
       <p>{{ errorMessage() }}</p>
-      <button class="primary-button" type="button" (click)="loadProfile()">
-        Try again
-      </button>
+      <button class="primary-button" type="button" (click)="loadProfile()">Try again</button>
     </div>
   } @else if (profile(); as userProfile) {
     @if (errorMessage()) {
@@ -81,10 +73,7 @@
 
         <div class="account-row">
           <span>Status</span>
-          <span
-            class="status-badge"
-            [class.status-inactive]="!userProfile.isActive"
-          >
+          <span class="status-badge" [class.status-inactive]="!userProfile.isActive">
             {{ userProfile.isActive ? 'Active' : 'Inactive' }}
           </span>
         </div>
@@ -109,7 +98,9 @@
         <div class="my-groups-list">
           @for (group of myGroups(); track group.groupId) {
             <article class="my-group-item">
-              <div class="my-group-mark" aria-hidden="true">◫</div>
+              <div class="my-group-mark" aria-hidden="true">
+                <svg aria-hidden="true" class="icon"><use href="icons.svg#groups" /></svg>
+              </div>
               <div class="my-group-info">
                 <strong>{{ group.groupName }}</strong>
                 <span>{{ group.companyName }}</span>
@@ -236,10 +227,7 @@
             class="primary-button"
             type="submit"
             [disabled]="
-              isChangingPassword() ||
-              !currentPassword() ||
-              !newPassword() ||
-              !confirmPassword()
+              isChangingPassword() || !currentPassword() || !newPassword() || !confirmPassword()
             "
           >
             {{ isChangingPassword() ? 'Updating...' : 'Update password' }}
