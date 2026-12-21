@@ -1,163 +1,68 @@
-@import '../../../companies/components/management-page.css';
-
-.filter-field {
-  width: min(100%, 18rem);
-}
-
-.filter-field select {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 2.65rem;
-  padding: 0.65rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 0.5rem;
-  background: #fff;
-  color: #0f172a;
-  font: inherit;
-}
-
-.description-cell {
-  max-width: 22rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.company-hint {
-  align-self: center;
-  margin: 0;
-  color: #64748b;
-  font-size: 0.85rem;
-}
-
-@media (max-width: 640px) {
-  .filter-field {
-    width: 100%;
-  }
-}
-
-.details-panel {
-  width: min(100%, 46rem);
-}
-
-.details-description {
-  margin: 0.45rem 0 0;
-  color: #64748b;
-  font-size: 0.9rem;
-  font-weight: 400;
-}
-
-.details-summary {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  margin: 1.25rem 0;
-}
-
-.details-summary > div {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0.85rem;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.6rem;
-  background: #f8fafc;
-}
-
-.details-summary span,
-.members-heading span {
-  color: #64748b;
-  font-size: 0.78rem;
-}
-
-.details-summary strong {
-  color: #0f172a;
-  font-size: 0.9rem;
-}
-
-.members-section {
-  display: grid;
-  gap: 0.8rem;
-}
-
+.group-name,
+.member-row,
 .members-heading {
   display: flex;
   align-items: center;
+  gap: 11px;
+}
+.group-name .icon {
+  color: var(--accent);
+}
+.description-cell {
+  max-width: 25vw;
+}
+.details-panel {
+  width: min(100%, 660px);
+}
+.details-description {
+  margin-top: 10px;
+}
+.details-summary {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 14px;
+  padding: 18px;
+  background: var(--bg);
+  border-radius: 12px;
+  margin-bottom: 22px;
+}
+.details-summary span,
+.member-info span,
+.members-heading span {
+  color: var(--muted);
+  font-size: 13px;
+  display: block;
+}
+.members-heading {
   justify-content: space-between;
-  gap: 1rem;
+  margin-bottom: 14px;
 }
-
-.members-heading h3 {
-  margin: 0;
-  color: #0f172a;
-  font-size: 1rem;
-}
-
 .members-list {
-  display: grid;
-  max-height: 20rem;
+  max-height: 290px;
   overflow: auto;
-  border: 1px solid #e2e8f0;
-  border-radius: 0.65rem;
 }
-
 .member-row {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
-  border-bottom: 1px solid #e2e8f0;
+  border-top: 1px solid var(--line);
+  padding-block: 13px;
+  flex-wrap: wrap;
 }
-
-.member-row:last-child {
-  border-bottom: 0;
-}
-
-.member-avatar {
-  display: grid;
-  place-items: center;
-  width: 2.2rem;
-  height: 2.2rem;
-  flex: 0 0 auto;
-  border-radius: 50%;
-  background: #e0e7ff;
-  color: #3730a3;
-  font-weight: 700;
-}
-
 .member-info {
-  display: grid;
   flex: 1;
-  min-width: 0;
-  gap: 0.2rem;
+  min-width: 110px;
 }
-
-.member-info strong {
-  overflow: hidden;
-  color: #1e293b;
-  font-size: 0.86rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.members-section .empty-state {
+  padding: 20px 0;
 }
-
-.member-info span {
-  overflow: hidden;
-  color: #64748b;
-  font-size: 0.78rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+@media (max-width: 840px) {
+  .description-cell {
+    max-width: none;
+  }
 }
-
-@media (max-width: 640px) {
+@media (max-width: 520px) {
   .details-summary {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
   }
-
-  .member-row {
-    flex-wrap: wrap;
+  .details-summary div:first-child {
+    grid-column: 1/-1;
   }
 }
-
-
-@media(max-width:760px){.details-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.details-panel .form-actions{align-items:stretch}.details-panel .form-actions button{flex:1 1 8rem}.member-row{align-items:flex-start;flex-wrap:wrap}}
-@media(max-width:420px){.details-summary{grid-template-columns:minmax(0,1fr)}.members-heading{align-items:flex-start;flex-direction:column;gap:.35rem}}
-
-@media(max-width:760px){.table-wrapper td:nth-child(2)::before{content:"Description"}.table-wrapper td:nth-child(3)::before{content:"Company"}}
