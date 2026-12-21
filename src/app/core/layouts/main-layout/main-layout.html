@@ -1,69 +1,106 @@
 <div class="app-shell" [class.menu-open]="isMenuOpen()">
   <aside class="sidebar" aria-label="Application sidebar">
-    <a class="brand" routerLink="/dashboard" aria-label="Eska home">
-      <span class="brand-mark">E</span>
-      <span class="brand-copy">
-        <strong>ESKA</strong>
-        <small>Management System</small>
-      </span>
-    </a>
+    <a [routerLink]="canAccessDashboard() ? '/dashboard' : '/profile'" (click)="closeMenu()"
+      ><span class="brand"><img src="eska.svg" alt="" />ESKA</span></a
+    >
 
     <div class="nav-caption">WORKSPACE</div>
     <nav id="main-navigation" class="navigation" aria-label="Main navigation">
       @if (canAccessDashboard()) {
-        <a class="nav-link" routerLink="/dashboard" routerLinkActive="active-link" (click)="closeMenu()">
-          <span class="nav-icon" aria-hidden="true">⌂</span><span>Dashboard</span>
+        <a
+          class="nav-link"
+          routerLink="/dashboard"
+          routerLinkActive="active-link"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <svg aria-hidden="true" class="icon"><use href="icons.svg#dashboard" /></svg>Dashboard
         </a>
       }
-      <a class="nav-link" routerLink="/profile" routerLinkActive="active-link">
-        <span class="nav-icon" aria-hidden="true">◎</span><span>My profile</span>
+      <a
+        class="nav-link"
+        routerLink="/profile"
+        routerLinkActive="active-link"
+        ariaCurrentWhenActive="page"
+        (click)="closeMenu()"
+      >
+        <svg aria-hidden="true" class="icon"><use href="icons.svg#profile" /></svg>My profile
       </a>
       @if (canManageUsers()) {
-        <a class="nav-link" routerLink="/users" routerLinkActive="active-link">
-          <span class="nav-icon" aria-hidden="true">♙</span><span>Users</span>
+        <a
+          class="nav-link"
+          routerLink="/users"
+          routerLinkActive="active-link"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <svg aria-hidden="true" class="icon"><use href="icons.svg#users" /></svg>Users
         </a>
       }
       @if (canManageGroups()) {
-        <a class="nav-link" routerLink="/groups" routerLinkActive="active-link">
-          <span class="nav-icon" aria-hidden="true">▦</span><span>Groups</span>
+        <a
+          class="nav-link"
+          routerLink="/groups"
+          routerLinkActive="active-link"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <svg aria-hidden="true" class="icon"><use href="icons.svg#groups" /></svg>Groups
         </a>
       }
       @if (isEskaUser()) {
-        <a class="nav-link" routerLink="/companies" routerLinkActive="active-link">
-          <span class="nav-icon" aria-hidden="true">▤</span><span>Companies</span>
+        <a
+          class="nav-link"
+          routerLink="/companies"
+          routerLinkActive="active-link"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <svg aria-hidden="true" class="icon"><use href="icons.svg#companies" /></svg>Companies
         </a>
-        <a class="nav-link" routerLink="/reports" routerLinkActive="active-link">
-          <span class="nav-icon" aria-hidden="true">▥</span><span>Reports</span>
+        <a
+          class="nav-link"
+          routerLink="/reports"
+          routerLinkActive="active-link"
+          ariaCurrentWhenActive="page"
+          (click)="closeMenu()"
+        >
+          <svg aria-hidden="true" class="icon"><use href="icons.svg#reports" /></svg>Reports
         </a>
       }
     </nav>
 
-    <div class="sidebar-footer">
-      <span class="footer-status"></span>
-      <span>System workspace</span>
-    </div>
+    <button class="nav-link logout" type="button" (click)="signOut()">
+      <svg aria-hidden="true" class="icon"><use href="icons.svg#logout" /></svg> Sign out
+    </button>
   </aside>
 
+  @if (isMenuOpen()) {
+    <button class="shade" aria-label="Close menu" (click)="closeMenu()"></button>
+  }
   <div class="main-column">
     <header class="topbar">
       <div class="topbar-start">
-        <button class="menu-toggle" type="button" (click)="toggleMenu()" [attr.aria-expanded]="isMenuOpen()" aria-controls="main-navigation" aria-label="Toggle navigation menu">
-          <span></span><span></span><span></span>
+        <button
+          class="menu-toggle"
+          type="button"
+          (click)="toggleMenu()"
+          [attr.aria-expanded]="isMenuOpen()"
+          aria-controls="main-navigation"
+          aria-label="Toggle navigation menu"
+        >
+          <svg aria-hidden="true" class="icon"><use href="icons.svg#menu" /></svg>
         </button>
-        <div class="topbar-heading">
-        <span class="topbar-kicker">ESKA MANAGEMENT</span>
-        <strong>Workspace</strong>
-        </div>
+        <strong>ESKA Management System</strong>
       </div>
       <div class="account-area">
-        <div class="avatar" aria-hidden="true">{{ userInitial() }}</div>
-        <div class="account-details">
-          <strong>{{ currentUser()?.name || 'User' }}</strong>
-          <span>{{ currentUser()?.role }}</span>
-        </div>
-        <button class="sign-out-button" type="button" (click)="signOut()">
-          <span aria-hidden="true">↪</span><span>Sign out</span>
-        </button>
+        <app-theme-toggle /><a routerLink="/profile" class="account-area"
+          ><div class="avatar" aria-hidden="true">{{ userInitial() }}</div>
+          <div class="account-details">
+            <strong>{{ currentUser()?.name || 'User' }}</strong>
+            <span>{{ currentUser()?.role }}</span>
+          </div></a
+        >
       </div>
     </header>
 
@@ -73,7 +110,6 @@
 
     <footer class="page-footer">
       <span>© {{ currentYear }} ESKA Management System</span>
-      <span>Secure workspace</span>
     </footer>
   </div>
 </div>
