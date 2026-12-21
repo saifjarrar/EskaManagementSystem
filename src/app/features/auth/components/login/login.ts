@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
+import { ThemeToggle } from '../../../../shared/theme-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -20,13 +20,12 @@ import type { LoginResponse } from '../../models/login-response.model';
     ReactiveFormsModule,
     RouterLink,
     MatButtonModule,
-    MatCardModule,
+    ThemeToggle,
     MatFormFieldModule,
     MatInputModule,
     MatProgressSpinnerModule,
   ],
   templateUrl: './login.html',
-  styleUrl: './login.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoginComponent {
@@ -34,6 +33,8 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  readonly year = new Date().getFullYear();
+  readonly visible = signal(false);
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal('');
 
