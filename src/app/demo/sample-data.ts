@@ -25,7 +25,7 @@ export const groups: Group[] = companies.flatMap((company) =>
 );
 
 const names = [
-  'Leen Omar',
+  'System Admin',
   'Zaid Ali',
   'Rama Sami',
   'Jad Noor',
