@@ -56,6 +56,10 @@
                   "with": "src/environments/environment.development.ts"
                 }
               ]
+            },
+            "demo": {
+              "browser": "src/demo.ts",
+              "outputPath": "dist/demo"
             }
           },
           "defaultConfiguration": "production"
