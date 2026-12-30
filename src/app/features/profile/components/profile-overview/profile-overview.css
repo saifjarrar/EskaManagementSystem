@@ -44,7 +44,7 @@
   padding: 28px 24px;
   background:
     linear-gradient(90deg, #16184bf2, #16184b44),
-    url('/summit.webp') center 51% / cover;
+    url('../../../../../../public/summit.webp') center 51% / cover;
   color: white;
 }
 .card-heading p {
