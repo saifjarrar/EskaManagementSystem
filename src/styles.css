@@ -157,7 +157,7 @@ small {
 .auth-art {
   background:
     linear-gradient(transparent 60%, #080f31ba),
-    url('/summit.webp') center/cover;
+    url('../public/summit.webp') center/cover;
   border-radius: 26px;
   display: flex;
   align-items: end;
