@@ -1,0 +1,11 @@
+<nav class="preview-bar" aria-label="Preview roles">
+  <div><strong>ESKA Demo</strong><span>Read-only · Fictional data</span></div>
+  <div class="preview-options">
+    @for (option of roles; track option) {
+      <button type="button" [attr.aria-pressed]="role === option" (click)="switchRole(option)">
+        {{ option }}
+      </button>
+    }
+  </div>
+</nav>
+<router-outlet />
