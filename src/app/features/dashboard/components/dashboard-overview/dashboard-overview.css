@@ -1,7 +1,7 @@
 .banner {
   background:
     linear-gradient(90deg, #121735, #171d48 36%, #1a205a99 57%, transparent 85%),
-    url('/summit.webp') right 50% / 65% auto no-repeat,
+    url('../../../../../../public/summit.webp') right 50% / 65% auto no-repeat,
     #202757;
   padding: clamp(25px, 3.4vw, 58px);
   color: white;
@@ -124,7 +124,7 @@ p {
     max-width: 100%;
   }
   .banner {
-    background-image: linear-gradient(90deg, #16183ae0, #11153a59), url('/summit.webp');
+    background-image: linear-gradient(90deg, #16183ae0, #11153a59), url('../../../../../../public/summit.webp');
   }
 }
 @media (max-width: 510px) {
